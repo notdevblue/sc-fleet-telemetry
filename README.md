@@ -16,21 +16,23 @@ This project is unofficial and independent. It is neither endorsed nor supported
 ## 폴더 구조
 
 ```
-shared/                 서버·클라 공용 파운데이션
-server/                 서버 파운데이션과 런타임
-client/                 클라이언트 파운데이션과 런타임
-adapters/starcitizen/   Star Citizen 5.0 어댑터
-proto/starcitizen/5.0.4/ 공식 스키마 고정 복사
-docs/                   설계 위키
-deploy/                 리버스 프록시 공개 예시
-fixtures/telemetry/     mock 재생용 캡처 자리
+shared/                      서버·클라 공용 파운데이션
+server/                      서버 파운데이션과 런타임
+client/                      클라이언트 파운데이션과 런타임
+adapters/starcitizen/        Star Citizen 5.0 어댑터
+third_party/starcitizen-sdk  공식 SDK 서브모듈 (`sc-5.0.4`)
+docs/                        설계 위키
+deploy/                      리버스 프록시 공개 예시
+fixtures/telemetry/          mock 재생용 캡처 자리
 ```
 
 ## 빠른 실행
 
-Rust 1.83 이상이 필요합니다.
+Rust 1.83 이상이 필요합니다. 공식 SDK는 Git 서브모듈로 고정합니다.
 
 ```bash
+git clone --recurse-submodules https://github.com/notdevblue/sc-fleet-telemetry.git
+# 이미 클론했다면: git submodule update --init --recursive
 cargo check --workspace
 cargo run -p server-runtime -- --health
 cargo run -p client-runtime -- --mock
@@ -46,4 +48,4 @@ cargo run -p client-runtime -- --mock
 
 애플리케이션 코드 라이선스는 아직 지정하지 않았습니다.
 
-`proto/starcitizen/5.0.4/`의 스키마는 Cloud Imperium Games의 Star Citizen SDK `sc-5.0.4`에서 복사했습니다. 고지와 해시는 [`proto/starcitizen/5.0.4/NOTICE.md`](proto/starcitizen/5.0.4/NOTICE.md)에 있습니다.
+공식 스키마는 Cloud Imperium Games의 Star Citizen SDK 서브모듈 [`third_party/starcitizen-sdk`](third_party/starcitizen-sdk)의 `sc-5.0.4`에 고정합니다. `.proto` 파일은 `third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/`에 있습니다. 라이선스와 고지는 서브모듈의 `LICENSE`, `NOTICE`, `SCHEMAS.md`를 보세요.

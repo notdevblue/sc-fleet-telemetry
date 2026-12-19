@@ -1,8 +1,13 @@
-//! Vendored official proto locations.
+//! Official proto locations inside the pinned SDK submodule.
 
-/// Vendored proto root relative to the workspace.
-pub const VENDORED_PROTO_ROOT: &str = "proto/starcitizen/5.0.4";
+/// Official SDK submodule root relative to the workspace.
+pub const SDK_ROOT: &str = "third_party/starcitizen-sdk";
 
-/// Relative paths of the vendored schema files.
-pub const API_PROTO: &str = "proto/starcitizen/5.0.4/sc/game/telemetry/v1/api.proto";
-pub const TYPES_PROTO: &str = "proto/starcitizen/5.0.4/sc/game/telemetry/v1/types.proto";
+/// Official proto root inside the pinned SDK submodule.
+pub const PROTO_ROOT: &str = "third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto";
+
+/// Relative paths of the official schema files in the pinned SDK submodule.
+pub const API_PROTO: &str =
+    "third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/sc/game/telemetry/v1/api.proto";
+pub const TYPES_PROTO: &str =
+    "third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/sc/game/telemetry/v1/types.proto";

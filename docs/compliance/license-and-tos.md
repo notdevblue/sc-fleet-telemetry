@@ -6,12 +6,13 @@
 
 ## SDK 스키마
 
-`proto/starcitizen/5.0.4/`의 스키마 파일은 Cloud Imperium Games의 Star Citizen SDK `sc-5.0.4`에서 복사했습니다. 해당 파일은 Star Citizen Developer Terms and Licence의 적용을 받습니다.
+공식 스키마는 Cloud Imperium Games의 Star Citizen SDK 서브모듈 `third_party/starcitizen-sdk`를 `sc-5.0.4`에 고정해 사용합니다. 해당 파일은 Star Citizen Developer Terms and Licence의 적용을 받습니다.
 
-- 라이선스 사본: [`../../proto/starcitizen/5.0.4/LICENSE`](../../proto/starcitizen/5.0.4/LICENSE)
-- 저작권 고지: [`../../proto/starcitizen/5.0.4/NOTICE`](../../proto/starcitizen/5.0.4/NOTICE)
-- 출처와 해시: [`../../proto/starcitizen/5.0.4/NOTICE.md`](../../proto/starcitizen/5.0.4/NOTICE.md)
-- 스키마 안내: [`../../proto/starcitizen/5.0.4/SCHEMAS.md`](../../proto/starcitizen/5.0.4/SCHEMAS.md)
+- 라이선스 사본: [`../../third_party/starcitizen-sdk/LICENSE`](../../third_party/starcitizen-sdk/LICENSE)
+- 저작권 고지: [`../../third_party/starcitizen-sdk/NOTICE`](../../third_party/starcitizen-sdk/NOTICE)
+- 스키마 안내: [`../../third_party/starcitizen-sdk/SCHEMAS.md`](../../third_party/starcitizen-sdk/SCHEMAS.md)
+- SDK 버전: [`../../third_party/starcitizen-sdk/SDK_VERSION.md`](../../third_party/starcitizen-sdk/SDK_VERSION.md)
+- `.proto` 원본: [`../../third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/`](../../third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/)
 
 SDK 라이선스 제5조와 `SCHEMAS.md`는 텔레메트리를 기기 안에 두고, 플레이어 간 수집·집계는 게임 이용약관의 적용을 받는다고 적습니다. 이번 시스템은 작전 참여자끼리 상태를 공유하므로, 구현 전에 약관 검토가 Phase 0의 선행 조건입니다.
 

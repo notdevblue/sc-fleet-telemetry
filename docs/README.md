@@ -13,7 +13,8 @@ sc-fleet-telemetry의 공개 설계 문서입니다. 루트 [README](../README.m
 
 ## 관련 원본
 
-- 공식 proto와 고지: [`../proto/starcitizen/5.0.4/`](../proto/starcitizen/5.0.4/)
+- 공식 SDK 서브모듈: [`../third_party/starcitizen-sdk`](../third_party/starcitizen-sdk) (`sc-5.0.4`)
+- 공식 proto: [`../third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/`](../third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/)
 - 리버스 프록시 예시: [`../deploy/nginx-live.example.conf`](../deploy/nginx-live.example.conf)
 
 구현은 Phase 0의 약관 결론과 LIVE 실측이 끝난 뒤에만 시작합니다.
