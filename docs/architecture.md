@@ -1,0 +1,126 @@
+# 아키텍처
+
+[위키 홈](README.md) · [텔레메트리 설계](telemetry-design.md) · [프로토콜](protocol.md) · [어댑터](adapters.md)
+
+클라이언트와 서버는 같은 Rust workspace에 둡니다. 파운데이션은 `shared/`, `server/`, `client/`에 두고, 게임별 구현은 `adapters/`에만 둡니다. 파운데이션 폴더와 크레이트 이름에는 특정 게임·앱 이름을 넣지 않습니다.
+
+## 디렉터리
+
+앱 바이너리는 루트에 두지 않습니다. 파운데이션은 `shared/`, `server/`, `client/`에 두고, 게임별 구현은 `adapters/`에 격리합니다.
+
+```
+sc-fleet-telemetry/
+  shared/
+    types/                       shared-types. 식별자, 프레즌스
+      src/identity/
+      src/presence/
+    protocol/                    shared-protocol. 프레임, 제어 메시지, 채널
+      src/frame/
+      src/control/
+    auth/                        shared-auth. 티켓 클레임, 역할, 검증 계약
+      src/ticket/
+  server/
+    core/                        server-core. 룸 엔진
+      src/membership/
+      src/routing/
+      src/demand/
+      src/lifecycle/
+      src/engine/
+    runtime/                     composition root. CLI · 설정 · wiring만
+      src/main.rs
+      src/cli/
+      src/config/                ServerConfig + 런타임 기본값 SSOT
+      src/bootstrap/
+  client/
+    core/                        client-core. 수집·정규화·필터·전송 파이프라인
+      src/collect/
+      src/normalize/
+      src/filter/
+      src/transport/
+    runtime/                     composition root. CLI · 설정 · wiring만
+      src/main.rs
+      src/cli/
+      src/config/                ClientConfig
+      src/bootstrap/
+  adapters/
+    starcitizen/                 adapter-starcitizen. SC 5.0 수집·스키마·매핑
+      src/schema/                태그, proto 경로, 로컬 엔드포인트 SSOT
+      src/collect/
+      src/norm/
+  proto/starcitizen/5.0.4/       공식 api.proto · types.proto 고정 복사
+  fixtures/telemetry/            mock 재생용 캡처
+  deploy/                        리버스 프록시 공개 예시
+  docs/                          설계 위키
+  Cargo.toml                     workspace 멤버·패키지 메타·의존성 SSOT
+```
+
+workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core`, `server/runtime`, `client/core`, `client/runtime`, `adapters/starcitizen`.
+
+각 크레이트 `src/` 안에서도 책임이 다른 코드를 한 폴더에 평평하게 두지 않습니다.
+
+## 단방향 의존성
+
+| 크레이트 | 의존해도 되는 것 | 의존하면 안 되는 것 |
+|---|---|---|
+| `shared-types` | 표준 라이브러리 | 다른 workspace 크레이트 |
+| `shared-protocol` | `shared-types` | `server/*`, `client/*`, `adapters/*`, `shared-auth` |
+| `shared-auth` | `shared-types` | `server/*`, `client/*`, `adapters/*`, `shared-protocol` |
+| `server-core` | `shared-*` | `client/*`, `adapters/*`, `server-runtime` |
+| `server-runtime` | `server-core`, `shared-*` | `client/*`, `adapters/*` |
+| `client-core` | `shared-*` | `server/*`, `adapters/*` |
+| `adapter-starcitizen` | `client-core`, `shared-*` | `server/*` |
+| `client-runtime` | `client-core`, `shared-*`, `adapter-starcitizen` | `server/*` |
+
+- `shared/*`는 `server/*`, `client/*`, `adapters/*`를 의존하지 않습니다.
+- `server/*`는 `shared/*`만 의존합니다.
+- `client-core`는 `shared/*`만 의존합니다. 게임 스키마와 수집 구현은 어댑터에 둡니다.
+- `adapter-starcitizen`은 파운데이션만 참조합니다. 서버 크레이트를 의존하지 않습니다.
+- `server-runtime`은 proto 디코더와 정규화 크레이트를 넣지 않습니다. 그래야 서버가 페이로드를 깊게 열 수 없습니다.
+- `client-runtime`은 `client-core`, `shared-*`, `adapter-starcitizen`을 조립하는 composition root입니다.
+- 웹은 proto를 모릅니다. 클라이언트가 만든 요약/상세 바이트를 표시 모델로만 읽습니다. 권장: 클라이언트가 요약·상세 모두 표시용 바이너리(또는 compact JSON)로 올리고, 서버는 바이트만 전달합니다. 웹 번들에 proto 런타임을 넣지 않습니다.
+
+## 단일 관리 지점
+
+| 항목 | 유일한 정의 위치 |
+|---|---|
+| workspace 멤버, 패키지 버전/edition/license, 크레이트 path | 루트 `Cargo.toml` |
+| 하위 패키지 메타데이터와 내부 의존성 | 각 `Cargo.toml`의 `.workspace = true` |
+| 슬롯/룸 식별자, 프레즌스 | `shared-types` |
+| 프로토콜 버전, 매직 바이트, 채널/종류/플래그, 페이로드 상한, 수요 메시지 | `shared-protocol` |
+| 티켓 버전·TTL, 클레임, 역할, 검증 계약 | `shared-auth` |
+| 스키마 태그, protobuf 패키지, 공식 로컬 엔드포인트 | `adapters/starcitizen` |
+| 서버 bind, 틱, 타임아웃, 룸/멤버/연결 상한 | `server/runtime/src/config/defaults.rs` + `ServerConfig` |
+| 클라이언트 mock/endpoint 바인딩 | `client/runtime/src/config` (`ClientConfig`) |
+
+런타임 값은 앱과 여러 모듈에 흩뿌리지 않습니다. 페이로드 상한, 채널, 종류, 슬롯, 티켓처럼 서버와 클라가 같이 쓰는 값은 `shared/*`에만 둡니다.
+
+공식 crate를 git 의존할 수도 있지만, 운영 빌드 재현을 위해 proto를 `proto/starcitizen/5.0.4`로 vendoring합니다. 라이선스 고지 파일을 함께 둡니다.
+
+현재 트리는 뼈대입니다. 스키마 코드 생성, 소켓 런타임, 티켓 검증 구현은 이후 Phase에서 붙입니다.
+
+## 기존 앱에 붙는 최소 접점
+
+인증 서버 쪽 계약만 추가합니다. 참여·편성·준비 확인 등 기존 작전 API는 그대로 둡니다.
+
+웹 쪽 최소 접점:
+
+- 작전 실시간 상황판
+- 작전 상세·지휘관 화면에서 진입 링크
+- 설정 또는 상황판의 클라이언트 연결
+
+## 로컬 실행
+
+```text
+cargo check --workspace
+cargo run -p server-runtime -- --health
+cargo run -p client-runtime -- --mock
+cargo run -p client-runtime -- --endpoint 127.0.0.1:2942
+```
+
+Windows 대원 배포물은 `client-runtime` 릴리스 바이너리입니다. 운영 호스트에는 서버 바이너리만 올립니다.
+
+이후 통합 앱의 로컬 실행에 실시간을 붙일 때는 서버와 mock 퍼블리셔를 같은 와이어로 기동합니다. 게임이 없어도 상황판을 볼 수 있게 하는 것이 목표입니다.
+
+리버스 프록시에서 `/live`를 서버로 넘기는 공개 예시는 [`../deploy/nginx-live.example.conf`](../deploy/nginx-live.example.conf)에 있습니다.
+
+[위키 홈](README.md)
