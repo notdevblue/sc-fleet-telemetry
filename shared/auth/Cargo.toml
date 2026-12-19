@@ -8,4 +8,6 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+hmac = { workspace = true }
+sha2 = { workspace = true }
 shared-types = { workspace = true }

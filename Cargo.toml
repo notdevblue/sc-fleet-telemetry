@@ -25,3 +25,5 @@ shared-auth = { path = "shared/auth" }
 server-core = { path = "server/core" }
 client-core = { path = "client/core" }
 adapter-starcitizen = { path = "adapters/starcitizen" }
+hmac = "0.12"
+sha2 = "0.10"

@@ -18,6 +18,10 @@ impl ClientKind {
             _ => None,
         }
     }
+
+    pub const fn as_u8(self) -> u8 {
+        self as u8
+    }
 }
 
 /// Hello payload. The server interprets this message only.
