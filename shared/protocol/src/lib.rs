@@ -1,0 +1,24 @@
+//! Shared wire protocol for the server and client foundations.
+//!
+//! This crate knows nothing about game-specific payload fields. Protocol
+//! version, magic bytes, channels, message kinds, flags, payload ceilings,
+//! and control messages are defined only here. Identifiers and presence
+//! state come from `shared-types`.
+//!
+//! Internal layout:
+//! - `frame`: envelope header, channel, kind, flags
+//! - `control`: hello / demand / session control messages
+
+#![forbid(unsafe_code)]
+
+pub mod control;
+pub mod frame;
+
+pub use control::{
+    ClientKind, ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode,
+    HelloPayload, Kick, ReauthPayload,
+};
+pub use frame::{
+    Channel, EnvelopeHeader, Flags, MessageKind, HEADER_LEN, MAGIC, MAX_DETAIL_PAYLOAD,
+    MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD, MAX_SUMMARY_PAYLOAD, PROTOCOL_VERSION,
+};

@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "shared/types",
+    "shared/protocol",
+    "shared/auth",
+    "server/core",
+    "server/runtime",
+    "client/core",
+    "client/runtime",
+    "adapters/starcitizen",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+rust-version = "1.83"
+
+[workspace.dependencies]
+shared-types = { path = "shared/types" }
+shared-protocol = { path = "shared/protocol" }
+shared-auth = { path = "shared/auth" }
+server-core = { path = "server/core" }
+client-core = { path = "client/core" }
+adapter-starcitizen = { path = "adapters/starcitizen" }

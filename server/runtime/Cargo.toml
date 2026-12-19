@@ -1,0 +1,18 @@
+[package]
+name = "server-runtime"
+description = "Server composition root: CLI, config loading, and wiring of server and shared crates."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "server-runtime"
+path = "src/main.rs"
+
+[dependencies]
+server-core = { workspace = true }
+shared-auth = { workspace = true }
+shared-protocol = { workspace = true }
+shared-types = { workspace = true }

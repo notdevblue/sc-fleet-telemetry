@@ -1,0 +1,11 @@
+[package]
+name = "shared-protocol"
+description = "Domain-agnostic wire frames, control messages, and channel conventions."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+shared-types = { workspace = true }

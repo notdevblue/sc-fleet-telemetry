@@ -1,0 +1,19 @@
+[package]
+name = "client-runtime"
+description = "Client composition root: CLI, config loading, and wiring of client, adapter, and shared crates."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "client-runtime"
+path = "src/main.rs"
+
+[dependencies]
+adapter-starcitizen = { workspace = true }
+client-core = { workspace = true }
+shared-auth = { workspace = true }
+shared-protocol = { workspace = true }
+shared-types = { workspace = true }

@@ -1,0 +1,13 @@
+[package]
+name = "adapter-starcitizen"
+description = "Star Citizen 5.0 adapter: schema pin, local collection facts, and client-side normalization."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+client-core = { workspace = true }
+shared-protocol = { workspace = true }
+shared-types = { workspace = true }

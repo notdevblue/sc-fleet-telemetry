@@ -1,0 +1,19 @@
+# 문서 위키
+
+sc-fleet-telemetry의 공개 설계 문서입니다. 루트 [README](../README.md)는 저장소 소개와 빠른 실행만 다룹니다.
+
+## 시작하기
+
+1. [텔레메트리 설계](architecture/overview.md) — 전제, 구성 요소, 티켓, 보안, 로드맵
+2. [워크스페이스](architecture/workspace.md) — workspace, 크레이트, 의존 방향, 로컬 실행
+3. [프로토콜](architecture/protocol.md) — 봉투, 채널, 업링크·다운링크, 드릴다운
+4. [Star Citizen 어댑터](adapters/starcitizen.md) — 스키마, 수집, 정규화
+5. [라이선스와 약관](compliance/license-and-tos.md) — SDK 라이선스, 이용약관, 고지
+6. [Phase 0 체크리스트](planning/phase0-checklist.md) — 실측과 구현 전 결정
+
+## 관련 원본
+
+- 공식 proto와 고지: [`../proto/starcitizen/5.0.4/`](../proto/starcitizen/5.0.4/)
+- 리버스 프록시 예시: [`../deploy/nginx-live.example.conf`](../deploy/nginx-live.example.conf)
+
+구현은 Phase 0의 약관 결론과 LIVE 실측이 끝난 뒤에만 시작합니다.
