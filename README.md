@@ -8,7 +8,7 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 ## 개요
 
-- 대원 PC의 Rust 클라이언트가 로컬 텔레메트리를 읽고 걸러서 올립니다.
+- 대원 PC의 Rust 클라이언트는 Linux와 Windows를 동시에 지원하며, 로컬 텔레메트리를 읽고 걸러서 올립니다.
 - 운영 호스트의 Rust 서버는 최신 바이트만 룸에 나눠 줍니다.
 - 접속 권한은 외부 인증 서버의 HMAC-SHA256 짧은 티켓으로 확인합니다.
 - 게임별 수집·스키마·정규화는 `adapters/`에만 둡니다.

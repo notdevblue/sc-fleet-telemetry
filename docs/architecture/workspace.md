@@ -98,6 +98,20 @@ workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core
 
 현재 트리는 뼈대입니다. 스키마 코드 생성, 소켓 런타임, 티켓 검증 구현은 이후 Phase에서 붙입니다.
 
+## 클라이언트 빌드 타깃과 OS 경계
+
+클라이언트(`client-core`, `client-runtime`, `adapter-starcitizen`)의 목표 빌드 타깃은 다음 두 가지입니다.
+
+| 타깃 | OS |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux |
+| `x86_64-pc-windows-msvc` | Windows |
+
+- 두 타깃을 같은 소스에서 빌드합니다. 클라이언트 크레이트와 소스 트리는 공용으로 유지합니다.
+- `client/core`와 `client/runtime`에서 OS 종속 API를 직접 하드코딩하지 않습니다. 파이프라인·CLI·설정 조립 코드는 표준 라이브러리와 공용 크레이트만 사용합니다.
+- OS 차이는 설정 경로, 종료 시그널, 실행 파일 패키징 경계로만 격리합니다. 네트워크·gRPC·WebSocket 핵심 코어는 공용으로 유지합니다.
+- `adapter-starcitizen`의 로컬 엔드포인트와 스키마 상수도 OS와 무관합니다. Linux·Windows 전제는 [어댑터](../adapters/starcitizen.md)를 보세요.
+
 ## 기존 앱에 붙는 최소 접점
 
 인증 서버 쪽 계약만 추가합니다. 참여·편성·준비 확인 등 기존 작전 API는 그대로 둡니다.
@@ -110,6 +124,8 @@ workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core
 
 ## 로컬 실행
 
+Linux와 Windows에서 같은 명령을 씁니다.
+
 ```text
 cargo check --workspace
 cargo run -p server-runtime -- --health
@@ -117,7 +133,14 @@ cargo run -p client-runtime -- --mock
 cargo run -p client-runtime -- --endpoint 127.0.0.1:2942
 ```
 
-Windows 대원 배포물은 `client-runtime` 릴리스 바이너리입니다. 운영 호스트에는 서버 바이너리만 올립니다.
+목표 클라이언트 릴리스 빌드:
+
+```text
+cargo build -p client-runtime --release --target x86_64-unknown-linux-gnu
+cargo build -p client-runtime --release --target x86_64-pc-windows-msvc
+```
+
+대원 배포물은 OS별 `client-runtime` 릴리스 바이너리입니다. Linux는 실행 파일, Windows는 `.exe`로 패키징합니다. 운영 호스트에는 서버 바이너리만 올립니다.
 
 이후 통합 앱의 로컬 실행에 실시간을 붙일 때는 서버와 mock 퍼블리셔를 같은 와이어로 기동합니다. 게임이 없어도 상황판을 볼 수 있게 하는 것이 목표입니다.
 
