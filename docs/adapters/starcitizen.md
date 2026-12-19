@@ -8,7 +8,7 @@
 
 | 경로 | 역할 |
 |---|---|
-| `adapters/starcitizen/src/schema/` | 스키마 태그, protobuf 패키지, 로컬 엔드포인트, vendored proto 경로 |
+| `adapters/starcitizen/src/schema/` | 스키마 태그, protobuf 패키지, 로컬 엔드포인트, SDK proto 경로 |
 | `adapters/starcitizen/src/collect/` | 로컬 수집기. `client-core`의 `Collector`를 구현 |
 | `adapters/starcitizen/src/norm/` | presence, 공유 필터, 요약 투영, 이벤트 추출 |
 
@@ -22,7 +22,7 @@
 - 스키마 패키지 `sc.game.telemetry.v1`
 - `TriggerGameAction`은 게임 옵션 Actions가 켜져 있을 때만 동작합니다
 
-스키마 원본과 고지는 [`../../proto/starcitizen/5.0.4/`](../../proto/starcitizen/5.0.4/)에 있습니다. 운영 빌드 재현을 위해 proto를 vendoring합니다.
+스키마 원본과 고지는 공식 SDK 서브모듈 [`../../third_party/starcitizen-sdk`](../../third_party/starcitizen-sdk)의 `sc-5.0.4`에 있습니다. `.proto` 경로는 `third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/sc/game/telemetry/v1/`입니다. 운영 빌드 재현을 위해 서브모듈 커밋을 고정합니다.
 
 스키마 태그, 로컬 엔드포인트, proto 경로의 코드 SSOT는 `adapters/starcitizen` 한 곳입니다.
 

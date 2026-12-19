@@ -47,7 +47,7 @@ sc-fleet-telemetry/
       src/schema/                태그, proto 경로, 로컬 엔드포인트 SSOT
       src/collect/
       src/norm/
-  proto/starcitizen/5.0.4/       공식 api.proto · types.proto 고정 복사
+  third_party/starcitizen-sdk/   공식 SDK 서브모듈 (`sc-5.0.4`)
   fixtures/telemetry/            mock 재생용 캡처
   deploy/                        리버스 프록시 공개 예시
   docs/                          설계 위키
@@ -94,7 +94,7 @@ workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core
 
 런타임 값은 앱과 여러 모듈에 흩뿌리지 않습니다. 페이로드 상한, 채널, 종류, 슬롯, 티켓처럼 서버와 클라가 같이 쓰는 값은 `shared/*`에만 둡니다.
 
-공식 crate를 git 의존할 수도 있지만, 운영 빌드 재현을 위해 proto를 `proto/starcitizen/5.0.4`로 vendoring합니다. 라이선스 고지 파일을 함께 둡니다.
+공식 crate를 git 의존할 수도 있지만, 운영 빌드 재현을 위해 공식 SDK를 `third_party/starcitizen-sdk` 서브모듈로 `sc-5.0.4`에 고정합니다. `.proto`는 `third_party/starcitizen-sdk/crates/sc-telemetry-proto/proto/`에 있습니다. 클론 시 `git clone --recurse-submodules` 또는 `git submodule update --init --recursive`가 필요합니다.
 
 현재 트리는 뼈대입니다. 스키마 코드 생성, 소켓 런타임, 티켓 검증 구현은 이후 Phase에서 붙입니다.
 
@@ -111,6 +111,7 @@ workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core
 ## 로컬 실행
 
 ```text
+git submodule update --init --recursive
 cargo check --workspace
 cargo run -p server-runtime -- --health
 cargo run -p client-runtime -- --mock
