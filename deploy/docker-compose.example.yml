@@ -1,8 +1,8 @@
 # Public example. Copy and fill secrets locally. Do not commit real values.
 #
-# The relay must not receive database credentials. Share only LIVE_TICKET_SECRET
+# The server must not receive database credentials. Share only LIVE_TICKET_SECRET
 # with the external auth server (HMAC-SHA256 short-ticket issuer).
-# Runtime defaults live in server/relay/src/config/defaults.rs.
+# Runtime defaults live in server/runtime/src/config/defaults.rs.
 
 services:
   fleet-app:
@@ -14,11 +14,11 @@ services:
       LIVE_TICKET_SECRET: ${LIVE_TICKET_SECRET}
       LIVE_PUBLIC_PATH: /live
 
-  relay:
+  server:
     build:
       context: ..
-      dockerfile: server/relay/Dockerfile
-    image: sc-fleet-relay:example
+      dockerfile: server/runtime/Dockerfile
+    image: server-runtime:example
     restart: unless-stopped
     environment:
       LIVE_BIND: 0.0.0.0:3001
@@ -35,7 +35,7 @@ services:
     mem_limit: 512m
     cpus: 0.75
     healthcheck:
-      test: ["CMD", "/usr/local/bin/sc-fleet-relay", "--health"]
+      test: ["CMD", "/usr/local/bin/server-runtime", "--health"]
       interval: 15s
       timeout: 3s
       retries: 3

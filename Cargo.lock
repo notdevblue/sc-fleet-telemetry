@@ -3,40 +3,64 @@
 version = 4
 
 [[package]]
-name = "relay-core"
+name = "adapter-starcitizen"
 version = "0.1.0"
 dependencies = [
- "relay-wire",
+ "client-core",
+ "shared-protocol",
+ "shared-types",
 ]
 
 [[package]]
-name = "relay-wire"
-version = "0.1.0"
-
-[[package]]
-name = "sc-fleet-agent"
+name = "client-core"
 version = "0.1.0"
 dependencies = [
- "relay-wire",
- "sc-telemetry-norm",
- "sc-telemetry-schema",
+ "shared-protocol",
+ "shared-types",
 ]
 
 [[package]]
-name = "sc-fleet-relay"
+name = "client-runtime"
 version = "0.1.0"
 dependencies = [
- "relay-core",
- "relay-wire",
+ "adapter-starcitizen",
+ "client-core",
+ "shared-auth",
+ "shared-protocol",
+ "shared-types",
 ]
 
 [[package]]
-name = "sc-telemetry-norm"
+name = "server-core"
 version = "0.1.0"
 dependencies = [
- "sc-telemetry-schema",
+ "shared-types",
 ]
 
 [[package]]
-name = "sc-telemetry-schema"
+name = "server-runtime"
+version = "0.1.0"
+dependencies = [
+ "server-core",
+ "shared-auth",
+ "shared-protocol",
+ "shared-types",
+]
+
+[[package]]
+name = "shared-auth"
+version = "0.1.0"
+dependencies = [
+ "shared-types",
+]
+
+[[package]]
+name = "shared-protocol"
+version = "0.1.0"
+dependencies = [
+ "shared-types",
+]
+
+[[package]]
+name = "shared-types"
 version = "0.1.0"

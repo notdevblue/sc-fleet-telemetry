@@ -1,0 +1,11 @@
+[package]
+name = "server-core"
+description = "Domain-agnostic server engine: rooms, membership, subscription demand, routing, and lifecycle."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+shared-types = { workspace = true }

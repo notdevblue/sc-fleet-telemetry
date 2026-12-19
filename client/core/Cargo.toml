@@ -1,0 +1,12 @@
+[package]
+name = "client-core"
+description = "Domain-agnostic client pipeline: collector, normalize, filter, and transport traits."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+shared-protocol = { workspace = true }
+shared-types = { workspace = true }

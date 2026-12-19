@@ -1,12 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-    "server/relay",
-    "server/relay-core",
-    "client/agent",
-    "client/sc-telemetry-schema",
-    "client/sc-telemetry-norm",
-    "shared/relay-wire",
+    "shared/types",
+    "shared/protocol",
+    "shared/auth",
+    "server/core",
+    "server/runtime",
+    "client/core",
+    "client/runtime",
+    "adapters/starcitizen",
 ]
 
 [workspace.package]
@@ -17,7 +19,9 @@ publish = false
 rust-version = "1.83"
 
 [workspace.dependencies]
-relay-wire = { path = "shared/relay-wire" }
-relay-core = { path = "server/relay-core" }
-sc-telemetry-schema = { path = "client/sc-telemetry-schema" }
-sc-telemetry-norm = { path = "client/sc-telemetry-norm" }
+shared-types = { path = "shared/types" }
+shared-protocol = { path = "shared/protocol" }
+shared-auth = { path = "shared/auth" }
+server-core = { path = "server/core" }
+client-core = { path = "client/core" }
+adapter-starcitizen = { path = "adapters/starcitizen" }
