@@ -1,11 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "live-relay",
-    "agent",
-    "crates/telemetry-wire",
-    "crates/telemetry-schema",
-    "crates/telemetry-norm",
+    "apps/relay",
+    "apps/agent",
+    "framework/relay-wire",
+    "framework/relay-core",
+    "domain/sc-telemetry-schema",
+    "domain/sc-telemetry-norm",
 ]
 
 [workspace.package]
@@ -16,6 +17,7 @@ publish = false
 rust-version = "1.83"
 
 [workspace.dependencies]
-telemetry-wire = { path = "crates/telemetry-wire" }
-telemetry-schema = { path = "crates/telemetry-schema" }
-telemetry-norm = { path = "crates/telemetry-norm" }
+relay-wire = { path = "framework/relay-wire" }
+relay-core = { path = "framework/relay-core" }
+sc-telemetry-schema = { path = "domain/sc-telemetry-schema" }
+sc-telemetry-norm = { path = "domain/sc-telemetry-norm" }

@@ -2,6 +2,7 @@
 #
 # The relay must not receive database credentials. Share only LIVE_TICKET_SECRET
 # with the external auth server (HMAC-SHA256 short-ticket issuer).
+# Runtime defaults live in apps/relay/src/config/defaults.rs.
 
 services:
   fleet-app:
@@ -13,11 +14,11 @@ services:
       LIVE_TICKET_SECRET: ${LIVE_TICKET_SECRET}
       LIVE_PUBLIC_PATH: /live
 
-  live-relay:
+  relay:
     build:
       context: ..
-      dockerfile: live-relay/Dockerfile
-    image: live-relay:example
+      dockerfile: apps/relay/Dockerfile
+    image: relay:example
     restart: unless-stopped
     environment:
       LIVE_BIND: 0.0.0.0:3001
@@ -34,7 +35,7 @@ services:
     mem_limit: 512m
     cpus: 0.75
     healthcheck:
-      test: ["CMD", "/usr/local/bin/live-relay", "--health"]
+      test: ["CMD", "/usr/local/bin/relay", "--health"]
       interval: 15s
       timeout: 3s
       retries: 3

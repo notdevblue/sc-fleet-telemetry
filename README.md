@@ -15,14 +15,14 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 ```
 [대원 PC]
-  Star Citizen 5.0  --gRPC 127.0.0.1:2942-->  Rust 에이전트
-                                               | 정규화 · presence · 디프 · 스로틀 · 공유 필터
-                                               | WSS 업링크 (요약 / 이벤트 / 상세)
-                                               v
+  Star Citizen 5.0  --gRPC-->  apps/agent
+                                 | domain 정규화 · presence · 공유 필터
+                                 | framework/relay-wire 업링크
+                                 v
 [운영 호스트]
-  리버스 프록시  /live  -->  Rust 덤프 릴레이
+  리버스 프록시  /live  -->  apps/relay
   외부 인증 서버         -->  HMAC-SHA256 짧은 티켓 발급
-  릴레이                 -->  티켓 검증 · 룸 버퍼 · 팬아웃
+  apps/relay             -->  framework/relay-wire + framework/relay-core
 
 [대원 브라우저]
   인증 서버에서 티켓 수령  -->  WSS /live 구독
@@ -33,8 +33,8 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | 구성 | 하는 일 | 하지 않는 일 |
 |---|---|---|
 | 외부 인증 서버 | 로그인, 작전 권한, 짧은 티켓 발급 | 20Hz 수신, 팬아웃, 프레임 저장 |
-| Rust 에이전트 | 로컬 gRPC, 정규화, 필터, 업링크 | 서버에 게임 passphrase 전송, 게임 액션 호출 |
-| Rust 릴레이 | 티켓 검증, 룸, 버퍼, 팬아웃, 상세 수요 신호 | 텔레메트리 의미 해석, DB 읽기/쓰기 |
+| `apps/agent` | CLI, 설정, domain/wire 조립 | 서버에 게임 passphrase 전송, 게임 액션 호출 |
+| `apps/relay` | CLI, 설정, framework 조립 | 텔레메트리 의미 해석, DB 읽기/쓰기, domain 의존 |
 | 웹 | 티켓 요청, 상황판 렌더 | 다른 대원 PC에 직접 접속 |
 
 자세한 공개 설계는 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), LIVE 실측·약관 항목은 [`docs/PHASE0_CHECKLIST.md`](docs/PHASE0_CHECKLIST.md)를 보세요.
@@ -45,24 +45,51 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 ```
 sc-fleet-telemetry/
-  live-relay/                 덤프 릴레이 바이너리 뼈대 (telemetry-wire만 의존)
-  agent/                      로컬 에이전트 바이너리 뼈대
-  crates/
-    telemetry-wire/           24B 봉투, 채널, 티켓 클레임, 제어 메시지 스텁
-    telemetry-schema/         sc-5.0.4 스키마 핀 뼈대
-    telemetry-norm/           presence · 요약 투영 · 공유 필터 인터페이스
-  proto/sc-5.0.4/             공식 api.proto · types.proto 고정 복사 + 라이선스 고지
-  docs/                       공개 설계서와 Phase 0 체크리스트
-  deploy/                     Compose · Nginx 공개 예시
-  fixtures/telemetry/         mock 재생용 캡처 자리
-  Cargo.toml                  workspace 루트
+  apps/
+    relay/                      릴레이 composition root (CLI · 설정 · wiring)
+      src/cli/
+      src/config/
+      src/bootstrap/
+      Dockerfile
+    agent/                      에이전트 composition root (CLI · 설정 · wiring)
+      src/cli/
+      src/config/
+      src/bootstrap/
+  framework/
+    relay-wire/                 범용 봉투 · 제어 메시지 · 티켓 계약
+      src/frame/
+      src/control/
+      src/ticket/
+    relay-core/                 범용 룸 엔진 뼈대
+      src/membership/
+      src/delivery/
+      src/demand/
+      src/lifecycle/
+      src/engine/
+  domain/
+    sc-telemetry-schema/        proto/sc-5.0.4 스키마 경계
+      src/identity/
+      src/source/
+      src/local/
+    sc-telemetry-norm/          SC 5.0 순수 도메인
+      src/model/
+      src/presence/
+      src/filter/
+      src/summary/
+      src/event/
+  proto/sc-5.0.4/               공식 api.proto · types.proto 고정 복사 + 라이선스 고지
+  docs/                         공개 설계서와 Phase 0 체크리스트
+  deploy/                       Compose · Nginx 공개 예시
+  fixtures/telemetry/           mock 재생용 캡처 자리
+  Cargo.toml                    workspace 루트. 멤버·버전·의존성 SSOT
 ```
 
-공유 규칙:
+단방향 의존성:
 
-- 릴레이는 `telemetry-wire`만 의존합니다. proto 디코더와 `telemetry-norm`을 넣지 않습니다.
-- 에이전트는 `telemetry-schema` + `telemetry-norm` + `telemetry-wire`를 씁니다.
-- 웹 번들에는 proto 런타임을 넣지 않습니다. 에이전트가 표시용 요약·상세 바이트를 올리고, 릴레이는 바이트만 전달합니다.
+- `framework/*`는 `domain/*`, `apps/*`를 의존하지 않습니다.
+- `domain/*`는 `apps/*`와 전송/OS 인프라를 의존하지 않습니다.
+- `apps/relay`는 `framework/*`만 의존합니다.
+- `apps/agent`는 `framework/relay-wire`와 `domain/*`만 조립합니다.
 
 ## 빌드와 체크
 
@@ -71,8 +98,8 @@ Rust 1.83 이상이 필요합니다.
 ```bash
 cargo check --workspace
 cargo build --workspace
-cargo run -p live-relay -- --help
-cargo run -p live-relay -- --health
+cargo run -p relay -- --help
+cargo run -p relay -- --health
 cargo run -p agent -- --help
 cargo run -p agent -- --mock
 cargo run -p agent -- --endpoint 127.0.0.1:2942
@@ -83,6 +110,7 @@ cargo run -p agent -- --endpoint 127.0.0.1:2942
 ```bash
 # deploy/docker-compose.example.yml
 # deploy/nginx-live.example.conf
+# apps/relay/Dockerfile
 ```
 
 `LIVE_TICKET_SECRET` 같은 비밀값은 `.env`에만 두고 커밋하지 않습니다. 에이전트 배포물에도 넣지 않습니다.

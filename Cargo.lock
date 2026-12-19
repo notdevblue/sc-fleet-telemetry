@@ -6,29 +6,34 @@ version = 4
 name = "agent"
 version = "0.1.0"
 dependencies = [
- "telemetry-norm",
- "telemetry-schema",
- "telemetry-wire",
+ "relay-wire",
+ "sc-telemetry-norm",
+ "sc-telemetry-schema",
 ]
 
 [[package]]
-name = "live-relay"
+name = "relay"
 version = "0.1.0"
 dependencies = [
- "telemetry-wire",
+ "relay-core",
+ "relay-wire",
 ]
 
 [[package]]
-name = "telemetry-norm"
+name = "relay-core"
+version = "0.1.0"
+
+[[package]]
+name = "relay-wire"
+version = "0.1.0"
+
+[[package]]
+name = "sc-telemetry-norm"
 version = "0.1.0"
 dependencies = [
- "telemetry-schema",
+ "sc-telemetry-schema",
 ]
 
 [[package]]
-name = "telemetry-schema"
-version = "0.1.0"
-
-[[package]]
-name = "telemetry-wire"
+name = "sc-telemetry-schema"
 version = "0.1.0"

@@ -1,0 +1,11 @@
+[package]
+name = "sc-telemetry-norm"
+description = "Star Citizen 5.0 domain model: presence, share-profile filter, summary projection, and event extraction."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sc-telemetry-schema = { workspace = true }

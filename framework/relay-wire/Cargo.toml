@@ -1,0 +1,10 @@
+[package]
+name = "relay-wire"
+description = "Domain-agnostic binary envelope, codec stubs, control messages, and ticket claim/verify contracts."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]

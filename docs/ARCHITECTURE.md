@@ -18,7 +18,7 @@
 - 같은 배포 단위에 Rust 단일 바이너리 컨테이너를 두고 `/live` WebSocket을 제공합니다.
 - 20Hz 구독, 정규화, proto3 미제공 판별, 디프/스로틀, 공유 프로필 필터는 **대원 PC 에이전트**가 수행합니다.
 - 릴레이는 매 프레임 재가공·DB 저장을 하지 않습니다. 티켓/룸 검증 → 대원별 최신 버퍼 덮어쓰기 → 2~4Hz 룸 팬아웃 + 이벤트 즉시 전달 + 드릴다운 온디맨드만 합니다.
-- 에이전트와 릴레이는 같은 Rust workspace에서 `sc-5.0.4` 스키마·와이어 크레이트를 공유합니다. 릴레이는 와이어 크레이트만 의존합니다.
+- 에이전트와 릴레이는 같은 Rust workspace에 둡니다. 릴레이 앱은 `framework/*`만 의존하고, 스키마·정규화 도메인 크레이트는 에이전트만 조립합니다.
 
 ### 이 설계가 기대는 확인된 사실
 
@@ -74,7 +74,7 @@ SDK 라이선스 제5조와 `SCHEMAS.md`는 텔레메트리를 기기 안에 두
 
 ### 1.2 컨테이너 배치
 
-기존 함대 앱 서비스는 유지하고, 릴레이만 추가합니다. 공개 예시는 `deploy/docker-compose.example.yml`에 있습니다.
+기존 함대 앱 서비스는 유지하고, 릴레이만 추가합니다. 공개 예시는 `deploy/docker-compose.example.yml`이고, 이미지 빌드는 `apps/relay/Dockerfile`입니다.
 
 운영 원칙:
 
@@ -163,37 +163,92 @@ SDK 라이선스 제5조와 `SCHEMAS.md`는 텔레메트리를 기기 안에 두
 
 실시간 본체는 이 저장소에 둡니다. 티켓 발급과 상황판 화면은 기존 함대 앱의 가장자리에만 붙입니다.
 
-### 2.1 디렉터리
+### 2.1 디렉터리와 레이어
+
+앱 바이너리는 루트에 두지 않습니다. 프레임워크, 도메인, 애플리케이션을 폴더로 나눕니다. 각 크레이트 `src/` 안에서도 책임이 다른 코드를 한 폴더에 평평하게 두지 않습니다.
 
 ```
 sc-fleet-telemetry/
-  live-relay/                  덤프 릴레이 바이너리
-    Dockerfile
-    src/main.rs
-  agent/                       Windows 로컬 에이전트
-    src/main.rs
-  crates/
-    telemetry-wire/            봉투·채널·티켓 클레임·제어 메시지
-    telemetry-schema/          vendored sc-5.0.4 proto 핀
-    telemetry-norm/            presence 판별·요약 투영·공유 필터 (에이전트 전용)
-  proto/sc-5.0.4/              공식 api.proto · types.proto 고정 복사
-  fixtures/telemetry/          mock 재생용 캡처
-  Cargo.toml                   workspace 루트
+  apps/
+    relay/                       composition root. CLI · 설정 · wiring만
+      Dockerfile
+      src/main.rs
+      src/cli/
+      src/config/                RelayConfig + 런타임 기본값 SSOT
+      src/bootstrap/
+    agent/                       composition root. CLI · 설정 · wiring만
+      src/main.rs
+      src/cli/
+      src/config/                AgentConfig
+      src/bootstrap/
+  framework/
+    relay-wire/                  도메인 지식 없는 봉투·코덱·제어·티켓 계약
+      src/frame/                 헤더, 채널, 종류, 플래그, 페이로드 상한
+      src/control/               hello, demand, session 제어 메시지
+      src/ticket/                클레임, 역할, 검증 계약
+    relay-core/                  도메인·전송에 묶이지 않는 룸 엔진
+      src/membership/            룸, 슬롯, 스냅샷
+      src/delivery/              틱 팬아웃, 백프레셔
+      src/demand/                드릴다운 refcount
+      src/lifecycle/             스테일·끊김 상태
+      src/engine/                한도, 엔진 계약
+  domain/
+    sc-telemetry-schema/         proto/sc-5.0.4 외부 스키마 경계
+      src/identity/              스키마 태그·패키지 SSOT
+      src/source/                vendored proto 경로
+      src/local/                 공식 로컬 텔레메트리 서비스 사실
+    sc-telemetry-norm/           SC 5.0 순수 도메인
+      src/model/
+      src/presence/
+      src/filter/
+      src/summary/
+      src/event/
+  proto/sc-5.0.4/                공식 api.proto · types.proto 고정 복사
+  fixtures/telemetry/            mock 재생용 캡처
+  deploy/                        Compose · Nginx 공개 예시
+  docs/                          공개 설계서
+  Cargo.toml                     workspace 멤버·패키지 메타·의존성 SSOT
 ```
 
-workspace 멤버: `live-relay`, `agent`, `crates/telemetry-wire`, `crates/telemetry-schema`, `crates/telemetry-norm`.
+workspace 멤버: `apps/relay`, `apps/agent`, `framework/relay-wire`, `framework/relay-core`, `domain/sc-telemetry-schema`, `domain/sc-telemetry-norm`.
 
-공유 규칙:
+### 2.2 단방향 의존성
 
-- 릴레이는 `telemetry-wire`만 의존합니다. proto 디코더와 `telemetry-norm`을 넣지 않습니다. 그래야 서버가 페이로드를 깊게 열 수 없습니다.
-- 에이전트는 schema + norm + wire를 모두 씁니다.
-- 웹은 proto를 모릅니다. 에이전트가 만든 요약/상세 바이트를 wire가 정의한 표시 모델로만 읽습니다. **권장: 에이전트가 요약·상세 모두 표시용 바이너리(또는 compact JSON)로 올리고, 릴레이는 바이트만 전달**합니다. 웹 번들에 proto 런타임을 넣지 않습니다.
+| 크레이트 | 의존해도 되는 것 | 의존하면 안 되는 것 |
+|---|---|---|
+| `framework/relay-wire` | 표준 라이브러리 | `domain/*`, `apps/*`, `relay-core` |
+| `framework/relay-core` | 표준 라이브러리 | `domain/*`, `apps/*`, `relay-wire` |
+| `domain/sc-telemetry-schema` | 표준 라이브러리 | `apps/*`, `framework/*`, 전송/OS 인프라 |
+| `domain/sc-telemetry-norm` | `sc-telemetry-schema` | `apps/*`, `framework/*`, 전송/OS 인프라 |
+| `apps/relay` | `framework/relay-wire`, `framework/relay-core` | `domain/*` |
+| `apps/agent` | `framework/relay-wire`, `domain/*` | `apps/relay`, 릴레이 엔진 조립 |
 
-`telemetry-schema`는 공식 crate를 git 의존할 수도 있지만, 운영 빌드 재현을 위해 proto를 `sc-5.0.4`로 vendoring합니다. 라이선스 고지 파일을 함께 둡니다.
+규칙:
+
+- `framework/*`는 `domain/*`, `apps/*`를 절대 의존하지 않습니다.
+- `domain/*`는 `apps/*`와 전송/OS 인프라를 절대 의존하지 않습니다.
+- `apps/relay`는 `framework/*`만 의존합니다. proto 디코더와 정규화 크레이트를 넣지 않습니다. 그래야 서버가 페이로드를 깊게 열 수 없습니다.
+- `apps/agent`는 `framework/relay-wire`와 `domain/*`를 조립하는 composition root입니다.
+- 웹은 proto를 모릅니다. 에이전트가 만든 요약/상세 바이트를 표시 모델로만 읽습니다. **권장: 에이전트가 요약·상세 모두 표시용 바이너리(또는 compact JSON)로 올리고, 릴레이는 바이트만 전달**합니다. 웹 번들에 proto 런타임을 넣지 않습니다.
+
+### 2.3 단일 관리 지점
+
+| 항목 | 유일한 정의 위치 |
+|---|---|
+| workspace 멤버, 패키지 버전/edition/license, 크레이트 path | 루트 `Cargo.toml`의 `[workspace]`, `[workspace.package]`, `[workspace.dependencies]` |
+| 하위 패키지 메타데이터와 내부 의존성 | 각 `Cargo.toml`의 `.workspace = true` |
+| 프로토콜 버전, 매직 바이트, 채널/종류/플래그, 페이로드 상한, 티켓 버전·TTL | `framework/relay-wire` |
+| 스키마 태그, protobuf 패키지, 공식 로컬 엔드포인트 | `domain/sc-telemetry-schema` |
+| 릴레이 bind, 틱, 타임아웃, 룸/멤버/연결 상한 | `apps/relay/src/config/defaults.rs` + `RelayConfig` |
+| 에이전트 mock/endpoint 바인딩 | `apps/agent/src/config` (`AgentConfig`) |
+
+런타임 값은 앱과 여러 모듈에 흩뿌리지 않습니다. 페이로드 상한처럼 프로토콜 값인 것은 `relay-wire` 상수를 `RelayConfig`가 참조합니다.
+
+`sc-telemetry-schema`는 공식 crate를 git 의존할 수도 있지만, 운영 빌드 재현을 위해 proto를 `sc-5.0.4`로 vendoring합니다. 라이선스 고지 파일을 함께 둡니다.
 
 현재 트리는 뼈대입니다. 스키마 코드 생성, 소켓 런타임, 티켓 검증 구현은 이후 Phase에서 붙입니다.
 
-### 2.2 기존 앱에 붙는 최소 접점
+### 2.4 기존 앱에 붙는 최소 접점
 
 인증 서버 쪽 계약만 추가합니다. 참여·편성·준비 확인 등 기존 작전 API는 그대로 둡니다.
 
@@ -203,7 +258,7 @@ workspace 멤버: `live-relay`, `agent`, `crates/telemetry-wire`, `crates/teleme
 - 작전 상세·지휘관 화면에서 진입 링크
 - 설정 또는 상황판의 에이전트 연결
 
-### 2.3 로컬 실행
+### 2.5 로컬 실행
 
 에이전트 개발:
 
@@ -215,10 +270,10 @@ cargo run -p agent -- --endpoint 127.0.0.1:2942
 릴레이 뼈대:
 
 ```text
-cargo run -p live-relay -- --health
+cargo run -p relay -- --health
 ```
 
-Windows 대원 배포물은 `agent` 릴리스 바이너리입니다. 운영 이미지에는 에이전트를 넣지 않습니다.
+Windows 대원 배포물은 `agent` 릴리스 바이너리입니다. 운영 이미지에는 에이전트를 넣지 않습니다. 이미지는 `apps/relay/Dockerfile`로 빌드합니다.
 
 이후 통합 앱의 로컬 실행에 실시간을 붙일 때는 릴레이와 mock 퍼블리셔를 같은 와이어로 기동합니다. 게임이 없어도 상황판을 볼 수 있게 하는 것이 목표입니다.
 
