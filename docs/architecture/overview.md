@@ -1,6 +1,6 @@
 # 텔레메트리 설계
 
-[위키 홈](README.md) · [아키텍처](architecture.md) · [프로토콜](protocol.md) · [어댑터](adapters.md) · [라이선스와 약관](license-and-tos.md)
+[위키 홈](../README.md) · [워크스페이스](workspace.md) · [프로토콜](protocol.md) · [어댑터](../adapters/starcitizen.md) · [라이선스와 약관](../compliance/license-and-tos.md)
 
 확정된 전제만으로 고정한 공개용 설계입니다. 실시간 처리는 Rust 클라이언트와 Rust 덤프 서버가 담당하고, 외부 인증 서버(HMAC-SHA256 짧은 티켓 발급기)는 권한 기준과 짧은 티켓 발급만 합니다. 서버는 DB에 쓰지 않고 페이로드를 통과시킵니다.
 
@@ -16,7 +16,7 @@
 - 20Hz 구독, 정규화, proto3 미제공 판별, 디프/스로틀, 공유 프로필 필터는 대원 PC 클라이언트가 수행합니다.
 - 서버는 매 프레임 재가공·DB 저장을 하지 않습니다. 티켓/룸 검증 → 대원별 최신 버퍼 덮어쓰기 → 2~4Hz 룸 팬아웃 + 이벤트 즉시 전달 + 드릴다운 온디맨드만 합니다.
 
-확인된 SDK 사실은 [어댑터](adapters.md), 약관 선행 조건은 [라이선스와 약관](license-and-tos.md)을 보세요. 아래 수치는 실측이 아닌 설계 추정입니다. LIVE 프레임 크기와 2코어 실부하는 [Phase 0 체크리스트](phase0-checklist.md)에서 다시 잽니다.
+확인된 SDK 사실은 [어댑터](../adapters/starcitizen.md), 약관 선행 조건은 [라이선스와 약관](../compliance/license-and-tos.md)을 보세요. 아래 수치는 실측이 아닌 설계 추정입니다. LIVE 프레임 크기와 2코어 실부하는 [Phase 0 체크리스트](../planning/phase0-checklist.md)에서 다시 잽니다.
 
 ## 구성 요소
 
@@ -57,7 +57,7 @@
 - 메모리 상한 512MB, CPU 0.75는 2코어 호스트에서 기존 앱·DB·프록시 여유를 남기기 위한 설계값입니다. Phase 0 실측 후 조정합니다.
 - 서버 포트는 호스트에 열 수 있으나, 방화벽에서는 리버스 프록시만 접근하게 두는 것을 권합니다. 공개 진입은 443의 `/live`만 사용합니다.
 
-`/live` WebSocket 프록시 예시는 [`../deploy/nginx-live.example.conf`](../deploy/nginx-live.example.conf)에 있습니다. 기존 앱 location은 그대로 두고 `/live`만 추가합니다. `proxy_read_timeout`을 길게 두는 이유는 작전 중 WebSocket이 수 시간 유지되기 때문입니다. 실제 생존 확인은 서버 하트비트가 담당합니다.
+`/live` WebSocket 프록시 예시는 [`../../deploy/nginx-live.example.conf`](../../deploy/nginx-live.example.conf)에 있습니다. 기존 앱 location은 그대로 두고 `/live`만 추가합니다. `proxy_read_timeout`을 길게 두는 이유는 작전 중 WebSocket이 수 시간 유지되기 때문입니다. 실제 생존 확인은 서버 하트비트가 담당합니다.
 
 로컬 개발 서버도 `/api`와 같이 `/live`를 서버로 프록시합니다. 브라우저는 항상 같은 출처의 `/live`만 엽니다.
 
@@ -237,7 +237,7 @@
 
 ## 로드맵
 
-구현은 [Phase 0 체크리스트](phase0-checklist.md)의 약관 결론과 실측이 끝난 뒤에만 시작합니다.
+구현은 [Phase 0 체크리스트](../planning/phase0-checklist.md)의 약관 결론과 실측이 끝난 뒤에만 시작합니다.
 
 ### Phase 0 — 실측과 최소 결정
 
@@ -276,4 +276,4 @@ MVP 요약 필드: 연결, 위치, 좌석/역할, 함선명, 실드/선체, hit/
 
 한 줄로 고정한 동작: 대원 PC의 Rust 클라이언트가 공식 텔레메트리를 읽어 걸러서 올리고, 운영 호스트의 Rust 서버는 서명 티켓만 확인한 뒤 최신 바이트를 작전 룸에 나눠 주며, 외부 인증 서버는 누가 그 작전에 들어올 수 있는지만 책임집니다.
 
-[위키 홈](README.md)
+[위키 홈](../README.md)

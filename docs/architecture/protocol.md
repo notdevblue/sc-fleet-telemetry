@@ -1,6 +1,6 @@
 # 프로토콜
 
-[위키 홈](README.md) · [아키텍처](architecture.md) · [텔레메트리 설계](telemetry-design.md) · [어댑터](adapters.md)
+[위키 홈](../README.md) · [워크스페이스](workspace.md) · [텔레메트리 설계](overview.md) · [어댑터](../adapters/starcitizen.md)
 
 전송은 WebSocket binary입니다. 텍스트 JSON은 쓰지 않습니다. 서버가 여는 것은 바깥 봉투 헤더뿐이고, 안쪽 페이로드는 복사만 합니다. 코드 SSOT는 `shared-protocol`과 `shared-types`입니다.
 
@@ -62,7 +62,7 @@ Hello 성공 시 서버가 `memberSlot`을 부여합니다. 이후 업링크는 
 
 ## 클라이언트 → 서버 업링크
 
-클라이언트 내부 파이프라인은 [어댑터](adapters.md)에 있습니다.
+클라이언트 내부 파이프라인은 [어댑터](../adapters/starcitizen.md)에 있습니다.
 
 | 채널 | 내용 | 주기 | 키프레임 |
 |---|---|---|---|
@@ -156,4 +156,4 @@ Presence 메시지: 슬롯의 live/stale/disconnected/left. 참여 취소로 Kic
 - 서버 재시작: 모든 룸이 비므로 클라이언트가 재접속합니다. 작전 권한은 인증 서버 티켓으로 다시 확인됩니다.
 - 게임 스트림만 끊기고 클라이언트-서버는 살아 있으면, 클라이언트가 summary에 `gameLink=down`을 넣고 마지막 값을 유지합니다.
 
-[위키 홈](README.md)
+[위키 홈](../README.md)

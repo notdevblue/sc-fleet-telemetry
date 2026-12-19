@@ -4,12 +4,12 @@ sc-fleet-telemetry의 공개 설계 문서입니다. 루트 [README](../README.m
 
 ## 시작하기
 
-1. [텔레메트리 설계](telemetry-design.md) — 전제, 구성 요소, 티켓, 보안, 로드맵
-2. [아키텍처](architecture.md) — workspace, 크레이트, 의존 방향, 로컬 실행
-3. [프로토콜](protocol.md) — 봉투, 채널, 업링크·다운링크, 드릴다운
-4. [어댑터](adapters.md) — Star Citizen 5.0 스키마, 수집, 정규화
-5. [라이선스와 약관](license-and-tos.md) — SDK 라이선스, 이용약관, 고지
-6. [Phase 0 체크리스트](phase0-checklist.md) — 실측과 구현 전 결정
+1. [텔레메트리 설계](architecture/overview.md) — 전제, 구성 요소, 티켓, 보안, 로드맵
+2. [워크스페이스](architecture/workspace.md) — workspace, 크레이트, 의존 방향, 로컬 실행
+3. [프로토콜](architecture/protocol.md) — 봉투, 채널, 업링크·다운링크, 드릴다운
+4. [Star Citizen 어댑터](adapters/starcitizen.md) — 스키마, 수집, 정규화
+5. [라이선스와 약관](compliance/license-and-tos.md) — SDK 라이선스, 이용약관, 고지
+6. [Phase 0 체크리스트](planning/phase0-checklist.md) — 실측과 구현 전 결정
 
 ## 관련 원본
 

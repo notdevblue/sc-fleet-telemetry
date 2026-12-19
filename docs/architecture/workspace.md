@@ -1,6 +1,6 @@
 # 아키텍처
 
-[위키 홈](README.md) · [텔레메트리 설계](telemetry-design.md) · [프로토콜](protocol.md) · [어댑터](adapters.md)
+[위키 홈](../README.md) · [텔레메트리 설계](overview.md) · [프로토콜](protocol.md) · [어댑터](../adapters/starcitizen.md)
 
 클라이언트와 서버는 같은 Rust workspace에 둡니다. 파운데이션은 `shared/`, `server/`, `client/`에 두고, 게임별 구현은 `adapters/`에만 둡니다. 파운데이션 폴더와 크레이트 이름에는 특정 게임·앱 이름을 넣지 않습니다.
 
@@ -121,6 +121,6 @@ Windows 대원 배포물은 `client-runtime` 릴리스 바이너리입니다. �
 
 이후 통합 앱의 로컬 실행에 실시간을 붙일 때는 서버와 mock 퍼블리셔를 같은 와이어로 기동합니다. 게임이 없어도 상황판을 볼 수 있게 하는 것이 목표입니다.
 
-리버스 프록시에서 `/live`를 서버로 넘기는 공개 예시는 [`../deploy/nginx-live.example.conf`](../deploy/nginx-live.example.conf)에 있습니다.
+리버스 프록시에서 `/live`를 서버로 넘기는 공개 예시는 [`../../deploy/nginx-live.example.conf`](../../deploy/nginx-live.example.conf)에 있습니다.
 
-[위키 홈](README.md)
+[위키 홈](../README.md)
