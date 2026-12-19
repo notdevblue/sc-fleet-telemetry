@@ -11,7 +11,11 @@ pub const MAGIC: [u8; 2] = [0x53, 0x4C];
 pub const PROTOCOL_VERSION: u8 = 1;
 /// Fixed header size in bytes.
 pub const HEADER_LEN: usize = 24;
+/// Byte offset of the CRC32C field inside the fixed header.
+pub const CRC_OFFSET: usize = 20;
 
+/// Maximum control-plane payload accepted by the server.
+pub const MAX_CONTROL_PAYLOAD: u32 = 4 * 1024;
 /// Maximum summary payload accepted by the server.
 pub const MAX_SUMMARY_PAYLOAD: u32 = 2 * 1024;
 /// Maximum event payload accepted by the server.
@@ -36,6 +40,14 @@ pub struct EnvelopeHeader {
     pub crc32c: u32,
 }
 
+/// One WebSocket binary message: header, optional extension, opaque payload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Envelope {
+    pub header: EnvelopeHeader,
+    pub ext_header: Vec<u8>,
+    pub payload: Vec<u8>,
+}
+
 impl EnvelopeHeader {
     pub const fn new(kind: MessageKind, channel: Channel) -> Self {
         Self {
@@ -52,44 +64,6 @@ impl EnvelopeHeader {
         }
     }
 
-    /// Encode the header as 24 little-endian bytes.
-    pub fn encode(self) -> [u8; HEADER_LEN] {
-        let mut out = [0u8; HEADER_LEN];
-        out[0] = self.magic[0];
-        out[1] = self.magic[1];
-        out[2] = self.ver;
-        out[3] = self.kind;
-        out[4] = self.channel;
-        out[5] = self.flags.bits();
-        out[6..8].copy_from_slice(&self.header_len.to_le_bytes());
-        out[8..12].copy_from_slice(&self.member_slot.raw().to_le_bytes());
-        out[12..16].copy_from_slice(&self.seq.to_le_bytes());
-        out[16..20].copy_from_slice(&self.payload_len.to_le_bytes());
-        out[20..24].copy_from_slice(&self.crc32c.to_le_bytes());
-        out
-    }
-
-    /// Decode a 24-byte header. Does not validate magic, version, or CRC.
-    pub fn decode(bytes: &[u8]) -> Option<Self> {
-        if bytes.len() < HEADER_LEN {
-            return None;
-        }
-        Some(Self {
-            magic: [bytes[0], bytes[1]],
-            ver: bytes[2],
-            kind: bytes[3],
-            channel: bytes[4],
-            flags: Flags::from_bits(bytes[5]),
-            header_len: u16::from_le_bytes([bytes[6], bytes[7]]),
-            member_slot: SlotId::from_raw(u32::from_le_bytes([
-                bytes[8], bytes[9], bytes[10], bytes[11],
-            ])),
-            seq: u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]),
-            payload_len: u32::from_le_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]),
-            crc32c: u32::from_le_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]),
-        })
-    }
-
     pub fn kind(self) -> Option<MessageKind> {
         MessageKind::from_u8(self.kind)
     }
@@ -100,5 +74,32 @@ impl EnvelopeHeader {
 
     pub fn has_valid_magic_and_version(self) -> bool {
         self.magic == MAGIC && self.ver == PROTOCOL_VERSION
+    }
+}
+
+impl Envelope {
+    pub fn new(header: EnvelopeHeader, payload: Vec<u8>) -> Self {
+        Self {
+            header,
+            ext_header: Vec::new(),
+            payload,
+        }
+    }
+
+    /// Build a frame with default magic/version. CRC is filled at encode time.
+    pub fn from_parts(
+        kind: MessageKind,
+        channel: Channel,
+        member_slot: SlotId,
+        seq: u32,
+        flags: Flags,
+        payload: Vec<u8>,
+    ) -> Self {
+        let mut header = EnvelopeHeader::new(kind, channel);
+        header.member_slot = member_slot;
+        header.seq = seq;
+        header.flags = flags;
+        header.payload_len = payload.len() as u32;
+        Self::new(header, payload)
     }
 }

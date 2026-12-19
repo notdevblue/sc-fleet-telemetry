@@ -6,19 +6,25 @@
 //! state come from `shared-types`.
 //!
 //! Internal layout:
-//! - `frame`: envelope header, channel, kind, flags
-//! - `control`: hello / demand / session control messages
+//! - `frame`: envelope header, channel, kind, flags, encode/decode
+//! - `control`: hello / reauth / presence / demand / session messages
+//! - `wire`: little-endian helpers used by control codecs
 
 #![forbid(unsafe_code)]
 
 pub mod control;
 pub mod frame;
+mod wire;
 
 pub use control::{
-    ClientKind, ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode,
-    HelloPayload, Kick, ReauthPayload,
+    control_kind, decode_control, decode_demand, decode_subscribe, decode_unsubscribe,
+    encode_control, encode_demand, encode_subscribe, encode_unsubscribe, ClientKind, ControlError,
+    ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode, HelloPayload,
+    Kick, ReauthPayload, SummaryPayload,
 };
 pub use frame::{
-    Channel, EnvelopeHeader, Flags, MessageKind, HEADER_LEN, MAGIC, MAX_DETAIL_PAYLOAD,
-    MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD, MAX_SUMMARY_PAYLOAD, PROTOCOL_VERSION,
+    crc32c, decode_envelope, decode_header, encode_envelope, encode_header, max_payload_for,
+    Channel, Envelope, EnvelopeHeader, Flags, FrameError, MessageKind, CRC_OFFSET, HEADER_LEN,
+    MAGIC, MAX_CONTROL_PAYLOAD, MAX_DETAIL_PAYLOAD, MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD,
+    MAX_SUMMARY_PAYLOAD, PROTOCOL_VERSION,
 };

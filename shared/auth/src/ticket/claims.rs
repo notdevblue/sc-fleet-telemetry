@@ -11,6 +11,10 @@ use shared_types::RoomId;
 pub const TICKET_VERSION: u8 = 1;
 /// Ticket lifetime used only at connect / reauth time.
 pub const TICKET_TTL_SECS: u32 = 60;
+/// HMAC-SHA256 tag length in bytes.
+pub const TICKET_MAC_LEN: usize = 32;
+/// Maximum length-prefixed claim field.
+pub const MAX_TICKET_FIELD_LEN: usize = 1024;
 
 /// Claims the external auth server signs with HMAC-SHA256.
 ///
