@@ -1,0 +1,17 @@
+[package]
+name = "agent"
+description = "Local fleet telemetry agent skeleton. Reads official game telemetry, filters, and uplinks summaries."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "agent"
+path = "src/main.rs"
+
+[dependencies]
+telemetry-wire = { workspace = true }
+telemetry-schema = { workspace = true }
+telemetry-norm = { workspace = true }

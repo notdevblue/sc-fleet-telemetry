@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "live-relay",
+    "agent",
+    "crates/telemetry-wire",
+    "crates/telemetry-schema",
+    "crates/telemetry-norm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+rust-version = "1.83"
+
+[workspace.dependencies]
+telemetry-wire = { path = "crates/telemetry-wire" }
+telemetry-schema = { path = "crates/telemetry-schema" }
+telemetry-norm = { path = "crates/telemetry-norm" }
