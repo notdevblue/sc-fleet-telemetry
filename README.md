@@ -15,14 +15,14 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 ```
 [대원 PC]
-  Star Citizen 5.0  --gRPC-->  apps/agent
-                                 | domain 정규화 · presence · 공유 필터
-                                 | framework/relay-wire 업링크
+  Star Citizen 5.0  --gRPC-->  client/agent
+                                 | client/sc-telemetry-* 정규화 · presence · 공유 필터
+                                 | shared/relay-wire 업링크
                                  v
 [운영 호스트]
-  리버스 프록시  /live  -->  apps/relay
+  리버스 프록시  /live  -->  server/relay
   외부 인증 서버         -->  HMAC-SHA256 짧은 티켓 발급
-  apps/relay             -->  framework/relay-wire + framework/relay-core
+  server/relay           -->  shared/relay-wire + server/relay-core
 
 [대원 브라우저]
   인증 서버에서 티켓 수령  -->  WSS /live 구독
@@ -33,8 +33,8 @@ This project is unofficial and independent. It is neither endorsed nor supported
 | 구성 | 하는 일 | 하지 않는 일 |
 |---|---|---|
 | 외부 인증 서버 | 로그인, 작전 권한, 짧은 티켓 발급 | 20Hz 수신, 팬아웃, 프레임 저장 |
-| `apps/agent` | CLI, 설정, domain/wire 조립 | 서버에 게임 passphrase 전송, 게임 액션 호출 |
-| `apps/relay` | CLI, 설정, framework 조립 | 텔레메트리 의미 해석, DB 읽기/쓰기, domain 의존 |
+| `client/agent` | CLI, 설정, 클라 크레이트와 공용 와이어 조립 | 서버에 게임 passphrase 전송, 게임 액션 호출 |
+| `server/relay` | CLI, 설정, 서버 엔진과 공용 와이어 조립 | 텔레메트리 의미 해석, DB 읽기/쓰기, 클라 크레이트 의존 |
 | 웹 | 티켓 요청, 상황판 렌더 | 다른 대원 PC에 직접 접속 |
 
 자세한 공개 설계는 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), LIVE 실측·약관 항목은 [`docs/PHASE0_CHECKLIST.md`](docs/PHASE0_CHECKLIST.md)를 보세요.
@@ -45,38 +45,39 @@ This project is unofficial and independent. It is neither endorsed nor supported
 
 ```
 sc-fleet-telemetry/
-  apps/
+  server/
     relay/                      릴레이 composition root (CLI · 설정 · wiring)
       src/cli/
       src/config/
       src/bootstrap/
       Dockerfile
-    agent/                      에이전트 composition root (CLI · 설정 · wiring)
-      src/cli/
-      src/config/
-      src/bootstrap/
-  framework/
-    relay-wire/                 범용 봉투 · 제어 메시지 · 티켓 계약
-      src/frame/
-      src/control/
-      src/ticket/
-    relay-core/                 범용 룸 엔진 뼈대
+    relay-core/                 서버 전용 룸 엔진
       src/membership/
       src/delivery/
       src/demand/
       src/lifecycle/
       src/engine/
-  domain/
+  client/
+    agent/                      에이전트 composition root (CLI · 설정 · wiring)
+      src/cli/
+      src/config/
+      src/bootstrap/
     sc-telemetry-schema/        proto/sc-5.0.4 스키마 경계
       src/identity/
       src/source/
       src/local/
-    sc-telemetry-norm/          SC 5.0 순수 도메인
+    sc-telemetry-norm/          SC 5.0 클라 전용 정규화
       src/model/
       src/presence/
       src/filter/
       src/summary/
       src/event/
+  shared/
+    relay-wire/                 서버·클라 공용 봉투 · 제어 메시지 · 티켓 계약
+      src/identity/
+      src/frame/
+      src/control/
+      src/ticket/
   proto/sc-5.0.4/               공식 api.proto · types.proto 고정 복사 + 라이선스 고지
   docs/                         공개 설계서와 Phase 0 체크리스트
   deploy/                       Compose · Nginx 공개 예시
@@ -86,10 +87,10 @@ sc-fleet-telemetry/
 
 단방향 의존성:
 
-- `framework/*`는 `domain/*`, `apps/*`를 의존하지 않습니다.
-- `domain/*`는 `apps/*`와 전송/OS 인프라를 의존하지 않습니다.
-- `apps/relay`는 `framework/*`만 의존합니다.
-- `apps/agent`는 `framework/relay-wire`와 `domain/*`만 조립합니다.
+- `shared/*`는 표준 라이브러리만 의존합니다. `server/*`, `client/*`를 의존하지 않습니다.
+- `server/*`는 `shared/*`만 의존합니다. `client/*`를 의존하지 않습니다.
+- `client/*`는 `shared/*`만 의존합니다. `server/*`를 의존하지 않습니다.
+- 서버 전용 엔진은 `server/relay-core`에 두고, 슬롯·룸·프레즌스·수요 타입은 `shared/relay-wire`를 단일 관리 지점으로 씁니다.
 
 ## 빌드와 체크
 
@@ -98,11 +99,11 @@ Rust 1.83 이상이 필요합니다.
 ```bash
 cargo check --workspace
 cargo build --workspace
-cargo run -p relay -- --help
-cargo run -p relay -- --health
-cargo run -p agent -- --help
-cargo run -p agent -- --mock
-cargo run -p agent -- --endpoint 127.0.0.1:2942
+cargo run -p sc-fleet-relay -- --help
+cargo run -p sc-fleet-relay -- --health
+cargo run -p sc-fleet-agent -- --help
+cargo run -p sc-fleet-agent -- --mock
+cargo run -p sc-fleet-agent -- --endpoint 127.0.0.1:2942
 ```
 
 공개 배포 예시는 값을 채운 뒤 사용합니다.
@@ -110,7 +111,7 @@ cargo run -p agent -- --endpoint 127.0.0.1:2942
 ```bash
 # deploy/docker-compose.example.yml
 # deploy/nginx-live.example.conf
-# apps/relay/Dockerfile
+# server/relay/Dockerfile
 ```
 
 `LIVE_TICKET_SECRET` 같은 비밀값은 `.env`에만 두고 커밋하지 않습니다. 에이전트 배포물에도 넣지 않습니다.

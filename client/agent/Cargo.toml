@@ -1,0 +1,17 @@
+[package]
+name = "sc-fleet-agent"
+description = "Local agent composition root: CLI, config loading, and wiring of client and shared crates."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "sc-fleet-agent"
+path = "src/main.rs"
+
+[dependencies]
+relay-wire = { workspace = true }
+sc-telemetry-schema = { workspace = true }
+sc-telemetry-norm = { workspace = true }

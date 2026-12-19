@@ -3,7 +3,18 @@
 version = 4
 
 [[package]]
-name = "agent"
+name = "relay-core"
+version = "0.1.0"
+dependencies = [
+ "relay-wire",
+]
+
+[[package]]
+name = "relay-wire"
+version = "0.1.0"
+
+[[package]]
+name = "sc-fleet-agent"
 version = "0.1.0"
 dependencies = [
  "relay-wire",
@@ -12,20 +23,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "relay"
+name = "sc-fleet-relay"
 version = "0.1.0"
 dependencies = [
  "relay-core",
  "relay-wire",
 ]
-
-[[package]]
-name = "relay-core"
-version = "0.1.0"
-
-[[package]]
-name = "relay-wire"
-version = "0.1.0"
 
 [[package]]
 name = "sc-telemetry-norm"
