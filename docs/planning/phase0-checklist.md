@@ -30,6 +30,20 @@ LIVE 5.0 클라이언트 실측과 약관 검토가 끝나기 전에는 MVP 구�
 - [ ] 공식 Telemetry Viewer와 클라이언트를 동시에 붙여도 되는가
 - [ ] Game Telemetry Actions를 끈 상태에서 스트림만 수신되는가
 
+## Linux·Windows 클라이언트 실측
+
+클라이언트는 Linux와 Windows를 동시에 지원해야 합니다. 아래 항목은 두 OS에서 각각 확인합니다. Linux는 게임의 Proton/Wine 실행을 포함합니다.
+
+- [ ] Windows 네이티브에서 Game Telemetry On일 때 클라이언트가 `127.0.0.1:2942`에 접속하는가
+- [ ] Linux 네이티브 클라이언트가, 게임을 Proton 또는 Wine으로 실행한 뒤 같은 주소에 접속하는가
+- [ ] Linux Proton/Wine에서 로컬 gRPC 루프백이 호스트 `127.0.0.1`로 보이는가
+- [ ] 두 OS에서 Game Telemetry Off일 때 로컬 gRPC 접속이 실패하는가
+- [ ] 두 OS에서 passphrase 오류와 Local Only 거부가 같은 방식으로 드러나는가
+- [ ] Windows에서 `client-runtime`이 실행되고, 정상 종료와 강제 종료 뒤 프로세스가 남지 않는가
+- [ ] Linux에서 `client-runtime`이 실행되고, 정상 종료와 강제 종료 뒤 프로세스가 남지 않는가
+- [ ] 두 OS에서 `--mock` 실행과 `--endpoint 127.0.0.1:2942` 실행이 같은 CLI로 되는가
+- [ ] 목표 타깃 `x86_64-unknown-linux-gnu`와 `x86_64-pc-windows-msvc`로 `client-runtime` 릴리스 빌드가 되는가
+
 ## LIVE 5.0 프레임 실측
 
 - [ ] 메뉴 / 로딩 / 인게임에서 `game`·`actor` 서브메시지 존재 여부
@@ -57,7 +71,7 @@ LIVE 5.0 클라이언트 실측과 약관 검토가 끝나기 전에는 MVP 구�
 2. 열람 범위를 작전 확정 참여자와 해당 작전 지휘관으로 최종 확인합니다.
 3. 기본 공유 프로필을 [텔레메트리 설계](../architecture/overview.md)의 표로 확정합니다.
 4. 작전 종료 후 메모리 상태 폐기, 원본 프레임 비저장을 확정합니다.
-5. 클라이언트 배포 방식: MVP는 수동 zip으로 충분한지 확인합니다.
+5. 클라이언트 배포 방식: MVP는 Linux·Windows 각각 수동 zip으로 충분한지 확인합니다.
 6. 상세 페이로드 인코딩: 권장은 클라이언트가 만든 compact binary, 웹 디코더는 얇게 둡니다.
 
 ## 기록 양식
@@ -65,6 +79,10 @@ LIVE 5.0 클라이언트 실측과 약관 검토가 끝나기 전에는 MVP 구�
 | 항목 | 결과 | 메모 |
 |---|---|---|
 | 약관 결론 | 허용 / 불가 / 보류 | |
+| Windows 로컬 gRPC 접속 | 성공 / 실패 | |
+| Linux(Proton/Wine 포함) 로컬 gRPC 접속 | 성공 / 실패 | |
+| Windows 클라이언트 실행·종료 | 성공 / 실패 | |
+| Linux 클라이언트 실행·종료 | 성공 / 실패 | |
 | 메뉴 프레임 바이트 | | |
 | 보행 프레임 바이트 | | |
 | 전투 파일럿 프레임 바이트 | | |
