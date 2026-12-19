@@ -1,4 +1,4 @@
-//! Domain-agnostic server engine skeleton.
+//! Domain-agnostic server engine.
 //!
 //! Shared identifiers and presence come from `shared-types`. This crate owns
 //! room membership, routing, subscription demand, and lifecycle used only by

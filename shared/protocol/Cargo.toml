@@ -8,4 +8,5 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+crc32c = { workspace = true }
 shared-types = { workspace = true }

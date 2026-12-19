@@ -9,6 +9,7 @@ members = [
     "client/core",
     "client/runtime",
     "adapters/starcitizen",
+    "tools/local-demo",
 ]
 
 [workspace.package]
@@ -23,5 +24,11 @@ shared-types = { path = "shared/types" }
 shared-protocol = { path = "shared/protocol" }
 shared-auth = { path = "shared/auth" }
 server-core = { path = "server/core" }
+server-runtime = { path = "server/runtime" }
 client-core = { path = "client/core" }
+client-runtime = { path = "client/runtime" }
 adapter-starcitizen = { path = "adapters/starcitizen" }
+crc32c = "0.6"
+hmac = "0.12"
+sha2 = "0.10"
+tungstenite = { version = "0.24", default-features = false, features = ["handshake"] }

@@ -58,11 +58,15 @@ impl ServerConfig {
             reauth_grace_secs: env_parse("LIVE_REAUTH_GRACE_SECS", DEFAULT_REAUTH_GRACE_SECS)?,
         };
 
+        let ticket_secret = match env::var("LIVE_TICKET_SECRET") {
+            Ok(value) if !value.is_empty() => value,
+            Ok(_) | Err(env::VarError::NotPresent) => DEFAULT_LOCAL_TICKET_SECRET.to_string(),
+            Err(err) => return Err(format!("LIVE_TICKET_SECRET: {err}")),
+        };
+
         Ok(Self {
             bind,
-            ticket_secret: env::var("LIVE_TICKET_SECRET")
-                .ok()
-                .filter(|value| !value.is_empty()),
+            ticket_secret: Some(ticket_secret),
             limits,
         })
     }

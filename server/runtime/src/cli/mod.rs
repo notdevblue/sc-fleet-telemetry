@@ -59,14 +59,14 @@ where
 pub fn print_help() {
     println!(
         "\
-server-runtime — dump server composition root
+server-runtime — local relay listener
 
 Usage:
   server-runtime [--health] [--bind HOST:PORT] [--tick-hz N]
 
 Options:
-  --health       Print ok and exit (container health check)
-  --bind ADDR    Override LIVE_BIND
+  --health       Print ok and exit
+  --bind ADDR    Override LIVE_BIND (default 127.0.0.1:3001)
   --tick-hz N    Override LIVE_TICK_HZ
   -h, --help     Show this help
 "

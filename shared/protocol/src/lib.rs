@@ -6,8 +6,8 @@
 //! state come from `shared-types`.
 //!
 //! Internal layout:
-//! - `frame`: envelope header, channel, kind, flags
-//! - `control`: hello / demand / session control messages
+//! - `frame`: envelope header, channel, kind, flags, encode/decode
+//! - `control`: hello / presence / summary / demand / session messages
 
 #![forbid(unsafe_code)]
 
@@ -15,10 +15,11 @@ pub mod control;
 pub mod frame;
 
 pub use control::{
-    ClientKind, ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode,
-    HelloPayload, Kick, ReauthPayload,
+    ClientKind, CodecError, ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe,
+    ErrorCode, HelloPayload, Kick, PresencePayload, ReauthPayload, SummaryPayload,
 };
 pub use frame::{
-    Channel, EnvelopeHeader, Flags, MessageKind, HEADER_LEN, MAGIC, MAX_DETAIL_PAYLOAD,
-    MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD, MAX_SUMMARY_PAYLOAD, PROTOCOL_VERSION,
+    Channel, Envelope, EnvelopeHeader, Flags, FrameError, MessageKind, HEADER_LEN, MAGIC,
+    MAX_DETAIL_PAYLOAD, MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD, MAX_SUMMARY_PAYLOAD,
+    PROTOCOL_VERSION,
 };

@@ -1,7 +1,9 @@
 //! Server runtime defaults. This is the only place these numbers are defined.
 
 /// Default listen address for the server process.
-pub const DEFAULT_BIND: &str = "0.0.0.0:3001";
+pub const DEFAULT_BIND: &str = "127.0.0.1:3001";
+/// Local-only ticket secret used when `LIVE_TICKET_SECRET` is unset.
+pub const DEFAULT_LOCAL_TICKET_SECRET: &str = "local-dev-ticket-secret";
 /// Default concurrent rooms.
 pub const DEFAULT_MAX_ROOMS: u32 = 8;
 /// Default members per room.

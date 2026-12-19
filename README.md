@@ -2,7 +2,7 @@
 
 Star Citizen Alpha 5.0 공식 텔레메트리로 작전 참여자끼리 상태를 나누는 실시간 함대 브로드캐스트입니다.
 
-이 저장소는 공개용 설계 위키와 Cargo workspace 뼈대를 담습니다. 실소켓, 티켓 검증, 팬아웃, gRPC 구독 같은 MVP 런타임은 아직 없습니다.
+이 저장소는 공개용 설계 위키와 Cargo workspace를 담습니다. 로컬에서는 게임 없이 서버와 mock 클라이언트의 실소켓 루프를 확인할 수 있습니다.
 
 This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 
@@ -36,6 +36,7 @@ git clone --recurse-submodules https://github.com/notdevblue/sc-fleet-telemetry.
 cargo check --workspace
 cargo run -p server-runtime -- --health
 cargo run -p client-runtime -- --mock
+cargo run -p local-demo
 ```
 
 자세한 실행 방법은 [문서 위키](docs/README.md)를 보세요.

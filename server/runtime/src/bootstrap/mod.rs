@@ -1,13 +1,12 @@
 //! Assemble server and shared crates from CLI and config. No engine logic lives here.
 
 use std::process::ExitCode;
-
-use server_core::{ServerEngine, SkeletonEngine};
-use shared_auth::TICKET_TTL_SECS;
-use shared_protocol::{HEADER_LEN, PROTOCOL_VERSION};
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
 
 use crate::cli::{self, CliError};
 use crate::config::ServerConfig;
+use crate::listen;
 
 pub fn run<I>(args: I) -> ExitCode
 where
@@ -27,6 +26,11 @@ where
     }
 }
 
+/// Listen on the configured bind address until the process is stopped.
+pub fn serve(config: ServerConfig) -> Result<(), String> {
+    listen::serve(config, Arc::new(AtomicBool::new(false)))
+}
+
 fn start(cli: cli::Cli) -> ExitCode {
     if cli.health {
         println!("ok");
@@ -34,22 +38,13 @@ fn start(cli: cli::Cli) -> ExitCode {
     }
 
     match ServerConfig::from_env_and_cli(cli.bind, cli.tick_hz) {
-        Ok(config) => {
-            let engine = SkeletonEngine::new(config.limits);
-            println!(
-                "server skeleton: bind {}, tick {}Hz, protocol v{}, header {}B, rooms cap {}, ticket ttl {}s",
-                config.bind,
-                engine.limits().tick_hz,
-                PROTOCOL_VERSION,
-                HEADER_LEN,
-                engine.limits().max_rooms,
-                TICKET_TTL_SECS
-            );
-            println!(
-                "runtime bind, ticket verify, and fan-out are not implemented in this skeleton"
-            );
-            ExitCode::SUCCESS
-        }
+        Ok(config) => match serve(config) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(msg) => {
+                eprintln!("server-runtime: {msg}");
+                ExitCode::from(1)
+            }
+        },
         Err(msg) => {
             eprintln!("server-runtime: {msg}");
             ExitCode::from(2)
