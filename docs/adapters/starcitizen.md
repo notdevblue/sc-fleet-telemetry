@@ -1,8 +1,10 @@
-# 어댑터
+# 수집 어댑터
 
-[위키 홈](../README.md) · [워크스페이스](../architecture/workspace.md) · [프로토콜](../architecture/protocol.md) · [라이선스와 약관](../compliance/license-and-tos.md)
+[위키 홈](../README.md) · [워크스페이스](../architecture/workspace.md) · [스탠드얼론과 어댑터](../architecture/standalone.md) · [프로토콜](../architecture/protocol.md) · [라이선스와 약관](../compliance/license-and-tos.md)
 
-게임·소스별 도메인 구현은 `adapters/`에만 둡니다. 파운데이션 크레이트는 어댑터를 모릅니다. 현재 어댑터는 Star Citizen 5.0 하나입니다.
+이 문서는 **수집(입력) 어댑터**를 다룹니다. 게임·소스별 도메인 구현은 `adapters/`에만 둡니다. 파운데이션 크레이트는 수집 어댑터를 모릅니다. 현재 수집 어댑터는 Star Citizen 5.0 하나이며, 이후 `eve` 등 다른 소스도 같은 자리에 격리합니다.
+
+앞단 UI/뷰어와 인증(티켓 발급)은 수집 어댑터와 별개입니다. 코어가 노출하는 와이어·구독·`shared/auth` 검증 계약 뒤에서 교체합니다. 전체 경계는 [스탠드얼론과 어댑터](../architecture/standalone.md)를 보세요.
 
 ## `adapter-starcitizen`
 
@@ -46,7 +48,7 @@ Star Citizen 5.0 로컬 gRPC(`127.0.0.1:2942`) 연동은 Windows 네이티브 �
 - 공식 Telemetry Viewer와 클라이언트를 동시에 붙이는 동작이 OS마다 달라지지 않는가
 - 클라이언트 실행·정상 종료·강제 종료 뒤 로컬 소켓과 프로세스가 정리되는가
 
-실측 항목은 [Phase 0 체크리스트](../planning/phase0-checklist.md)에 있습니다. 지원 OS와 크로스플랫폼 원칙은 [텔레메트리 설계](../architecture/overview.md)를 보세요.
+실측 항목은 [Phase 0 체크리스트](../planning/phase0-checklist.md)에 있습니다. 지원 OS와 크로스플랫폼 원칙은 [텔레메트리 설계](../architecture/overview.md)를 보세요. 수집 어댑터를 바꿔도 앞단·인증 계약은 그대로입니다.
 
 ## 클라이언트 파이프라인
 
