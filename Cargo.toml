@@ -27,3 +27,4 @@ client-core = { path = "client/core" }
 adapter-starcitizen = { path = "adapters/starcitizen" }
 hmac = "0.12"
 sha2 = "0.10"
+tungstenite = { version = "0.24", default-features = false, features = ["handshake"] }
