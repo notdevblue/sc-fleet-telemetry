@@ -1,6 +1,7 @@
 //! Star Citizen collector skeleton. Live gRPC subscribe lands in a later phase.
 
-use client_core::{CollectError, Collector, RawFrame};
+use client_core::{Collector, RawFrame};
+use shared_error::{Error, Result};
 
 /// Collector that yields mock frames or will later read the local gRPC stream.
 #[derive(Debug, Clone)]
@@ -19,11 +20,11 @@ impl StarCitizenCollector {
 }
 
 impl Collector for StarCitizenCollector {
-    fn collect(&mut self) -> Result<RawFrame, CollectError> {
+    fn collect(&mut self) -> Result<RawFrame> {
         if self.mock {
             Ok(RawFrame { bytes: Vec::new() })
         } else {
-            Err(CollectError::Unavailable)
+            Err(Error::disconnected("collector unavailable"))
         }
     }
 }

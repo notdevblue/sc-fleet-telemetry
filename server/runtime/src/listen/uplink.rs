@@ -1,6 +1,7 @@
 //! Decode publisher uplink frames and hand opaque bytes to the engine.
 
 use shared_auth::TicketVerifier;
+use shared_error::{Error, Result};
 use shared_protocol::{decode_control, decode_envelope, ClientKind, ControlMessage, MessageKind};
 use shared_types::{RoomId, SlotId};
 
@@ -18,8 +19,8 @@ pub fn handle_uplink(
     schema_tag: &str,
     bytes: &[u8],
     seq: &mut u32,
-) -> Result<(), String> {
-    let envelope = decode_envelope(bytes).map_err(|err| format!("uplink envelope: {err:?}"))?;
+) -> Result<()> {
+    let envelope = decode_envelope(bytes)?;
     match envelope.header.kind() {
         Some(MessageKind::Heartbeat) => {
             *seq = seq.saturating_add(1);
@@ -36,7 +37,7 @@ pub fn handle_uplink(
             );
             Ok(())
         }
-        None => Err("unknown message kind".into()),
+        None => Err(Error::protocol("unknown message kind")),
     }
 }
 
@@ -50,24 +51,16 @@ fn is_publish_kind(kind: MessageKind) -> bool {
     )
 }
 
-fn handle_reauth(
-    hub: &Hub,
-    room_id: &RoomId,
-    schema_tag: &str,
-    payload: &[u8],
-) -> Result<(), String> {
-    let ticket = match decode_control(MessageKind::Reauth, payload)
-        .map_err(|err| format!("reauth payload: {err:?}"))?
-    {
+fn handle_reauth(hub: &Hub, room_id: &RoomId, schema_tag: &str, payload: &[u8]) -> Result<()> {
+    let ticket = match decode_control(MessageKind::Reauth, payload)? {
         ControlMessage::Reauth(payload) => payload.ticket,
-        _ => return Err("reauth payload mismatch".into()),
+        _ => return Err(Error::protocol("reauth payload mismatch")),
     };
     let claims = hub
         .verifier
-        .verify(&ticket, super::clock::unix_now(), schema_tag)
-        .map_err(|err| format!("reauth rejected: {err:?}"))?;
+        .verify(&ticket, super::clock::unix_now(), schema_tag)?;
     if claims.oid != *room_id {
-        return Err("reauth room mismatch".into());
+        return Err(Error::auth("reauth room mismatch"));
     }
     hub.remember_jti(claims.jti)
 }

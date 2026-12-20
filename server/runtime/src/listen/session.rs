@@ -3,6 +3,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 
+use shared_error::{Error, Result};
 use tungstenite::{Error as WsError, Message};
 
 use super::handshake::Joined;
@@ -17,7 +18,7 @@ pub fn connection_loop(
     joined: &Joined,
     shutdown: &AtomicBool,
     seq: &mut u32,
-) -> Result<(), String> {
+) -> Result<()> {
     while !shutdown.load(Ordering::SeqCst) {
         while let Ok(frame) = rx.try_recv() {
             send_binary(ws, &frame)?;
@@ -37,7 +38,7 @@ pub fn connection_loop(
             }
             Ok(Message::Ping(payload)) => {
                 ws.send(Message::Pong(payload))
-                    .map_err(|err| format!("pong: {err}"))?;
+                    .map_err(|err| Error::transport("pong").with_source(err))?;
             }
             Ok(Message::Close(_)) => break,
             Ok(_) => {}
@@ -54,7 +55,7 @@ pub fn connection_loop(
                 break;
             }
             Err(WsError::Protocol(_)) => break,
-            Err(err) => return Err(format!("read: {err}")),
+            Err(err) => return Err(Error::transport("read").with_source(err)),
         }
     }
     Ok(())

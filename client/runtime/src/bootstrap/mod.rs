@@ -6,7 +6,7 @@ use adapter_starcitizen::{StarCitizenCollector, CLIENT_ONLY};
 use client_core::Collector;
 use shared_protocol::PROTOCOL_VERSION;
 
-use crate::cli::{self, CliError};
+use crate::cli::{self, CliParse};
 use crate::config::ClientConfig;
 
 pub fn run<I>(args: I) -> ExitCode
@@ -14,13 +14,13 @@ where
     I: IntoIterator<Item = String>,
 {
     match cli::parse(args) {
-        Ok(cli) => start(cli),
-        Err(CliError::Help) => {
+        Ok(CliParse::Run(cli)) => start(cli),
+        Ok(CliParse::Help) => {
             cli::print_help();
             ExitCode::SUCCESS
         }
-        Err(CliError::Message(msg)) => {
-            eprintln!("client-runtime: {msg}");
+        Err(err) => {
+            eprintln!("client-runtime: {err}");
             cli::print_help();
             ExitCode::from(2)
         }
@@ -46,8 +46,8 @@ fn start(cli: cli::Cli) -> ExitCode {
             );
             ExitCode::SUCCESS
         }
-        Err(msg) => {
-            eprintln!("client-runtime: {msg}");
+        Err(err) => {
+            eprintln!("client-runtime: {err}");
             ExitCode::from(2)
         }
     }

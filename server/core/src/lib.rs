@@ -1,8 +1,9 @@
 //! Domain-agnostic server engine.
 //!
-//! Shared identifiers and presence come from `shared-types`. This crate owns
-//! room membership, delivery target selection, subscription demand, lifecycle,
-//! and engine session state used only by the server runtime.
+//! Shared identifiers and presence come from `shared-types`. Failures use
+//! `shared-error`. This crate owns room membership, delivery target selection,
+//! subscription demand, lifecycle, and engine session state used only by the
+//! server runtime.
 //!
 //! Internal layout:
 //! - `membership`: rooms, slots, snapshots
@@ -23,7 +24,7 @@ pub mod routing;
 
 pub use delivery::room_targets;
 pub use demand::DemandTable;
-pub use engine::{EngineError, EngineLimits, RoomEngine, ServerEngine};
+pub use engine::{EngineLimits, RoomEngine, ServerEngine};
 pub use lifecycle::{StalePolicy, StaleTransition};
 pub use membership::{MemberSlot, Room, RoomSnapshot, SlotSnapshot};
 pub use routing::{BackpressureAction, FanoutPlan, SendQueue};

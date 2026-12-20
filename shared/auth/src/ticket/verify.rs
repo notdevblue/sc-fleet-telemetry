@@ -3,25 +3,11 @@
 use super::claims::{TicketClaims, TICKET_MAC_LEN, TICKET_VERSION};
 use super::codec::decode_claims;
 use super::mac::mac_matches;
-
-/// Ticket verification failures. Implementations must not include token bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TicketError {
-    Malformed,
-    BadSignature,
-    Expired,
-    UnsupportedVersion,
-    SchemaMismatch,
-}
+use shared_error::{Error, Result};
 
 /// HMAC-SHA256 ticket verify contract.
 pub trait TicketVerifier {
-    fn verify(
-        &self,
-        token: &[u8],
-        now_unix: u64,
-        expected_schema: &str,
-    ) -> Result<TicketClaims, TicketError>;
+    fn verify(&self, token: &[u8], now_unix: u64, expected_schema: &str) -> Result<TicketClaims>;
 }
 
 /// Verify signature, version, expiry, and schema. Token bytes are not logged.
@@ -30,22 +16,22 @@ pub fn verify_ticket(
     token: &[u8],
     now_unix: u64,
     expected_schema: &str,
-) -> Result<TicketClaims, TicketError> {
+) -> Result<TicketClaims> {
     if token.len() <= TICKET_MAC_LEN {
-        return Err(TicketError::Malformed);
+        return Err(Error::auth("malformed ticket"));
     }
     let (payload, mac) = token.split_at(token.len() - TICKET_MAC_LEN);
     mac_matches(secret, payload, mac)?;
 
     let claims = decode_claims(payload)?;
     if claims.v != TICKET_VERSION {
-        return Err(TicketError::UnsupportedVersion);
+        return Err(Error::auth("unsupported ticket version"));
     }
     if now_unix >= claims.exp {
-        return Err(TicketError::Expired);
+        return Err(Error::auth("ticket expired"));
     }
     if claims.sch != expected_schema {
-        return Err(TicketError::SchemaMismatch);
+        return Err(Error::auth("ticket schema mismatch"));
     }
     Ok(claims)
 }
@@ -65,12 +51,7 @@ impl HmacTicketVerifier {
 }
 
 impl TicketVerifier for HmacTicketVerifier {
-    fn verify(
-        &self,
-        token: &[u8],
-        now_unix: u64,
-        expected_schema: &str,
-    ) -> Result<TicketClaims, TicketError> {
+    fn verify(&self, token: &[u8], now_unix: u64, expected_schema: &str) -> Result<TicketClaims> {
         verify_ticket(&self.secret, token, now_unix, expected_schema)
     }
 }

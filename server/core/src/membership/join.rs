@@ -1,10 +1,10 @@
 //! Slot assignment for a joining member.
 
+use shared_error::{Error, Result};
 use shared_types::SlotId;
 
 use super::room::Room;
 use super::slot::MemberSlot;
-use crate::engine::EngineError;
 
 impl Room {
     /// Reuse a live slot for the same member key, or assign the next slot.
@@ -13,7 +13,7 @@ impl Room {
         member_key: String,
         display_name: String,
         max_members: u32,
-    ) -> Result<SlotId, EngineError> {
+    ) -> Result<SlotId> {
         if let Some(existing) = self
             .slots
             .iter_mut()
@@ -25,7 +25,7 @@ impl Room {
         }
 
         if self.live_member_count() >= max_members {
-            return Err(EngineError::MemberLimitReached);
+            return Err(Error::limit("member limit reached"));
         }
 
         let id = SlotId::from_raw(self.next_slot);

@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "shared/types",
+    "shared/error",
     "shared/protocol",
     "shared/auth",
     "server/core",
@@ -20,6 +21,7 @@ rust-version = "1.83"
 
 [workspace.dependencies]
 shared-types = { path = "shared/types" }
+shared-error = { path = "shared/error" }
 shared-protocol = { path = "shared/protocol" }
 shared-auth = { path = "shared/auth" }
 server-core = { path = "server/core" }

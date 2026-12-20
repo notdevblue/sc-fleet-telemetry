@@ -8,9 +8,9 @@ pub struct Cli {
     pub tick_hz: Option<u32>,
 }
 
-/// CLI parse outcome.
-#[derive(Debug)]
-pub enum CliError {
+/// CLI parse outcome. `--help` is control flow, not a failure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CliParse {
     Help,
-    Message(String),
+    Run(Cli),
 }

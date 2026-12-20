@@ -8,5 +8,6 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+shared-error = { workspace = true }
 shared-protocol = { workspace = true }
 shared-types = { workspace = true }

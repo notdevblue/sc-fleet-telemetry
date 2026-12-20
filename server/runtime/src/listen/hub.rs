@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use server_core::RoomEngine;
 use shared_auth::HmacTicketVerifier;
+use shared_error::{Error, Result};
 use shared_types::{RoomId, SlotId};
 
 use crate::config::ServerConfig;
@@ -28,7 +29,7 @@ pub struct Hub {
 }
 
 impl Hub {
-    pub fn from_config(config: &ServerConfig) -> Result<Self, String> {
+    pub fn from_config(config: &ServerConfig) -> Result<Self> {
         let secret = config.require_ticket_secret()?;
         Ok(Self {
             engine: Mutex::new(RoomEngine::new(config.limits)),
@@ -40,17 +41,23 @@ impl Hub {
         })
     }
 
-    pub fn next_id(&self) -> Result<u64, String> {
-        let mut next = self.next_conn_id.lock().map_err(|_| "conn id lock")?;
+    pub fn next_id(&self) -> Result<u64> {
+        let mut next = self
+            .next_conn_id
+            .lock()
+            .map_err(|_| Error::internal("conn id lock"))?;
         let id = *next;
         *next = next.saturating_add(1);
         Ok(id)
     }
 
-    pub fn remember_jti(&self, jti: String) -> Result<(), String> {
-        let mut used = self.used_jti.lock().map_err(|_| "jti lock")?;
+    pub fn remember_jti(&self, jti: String) -> Result<()> {
+        let mut used = self
+            .used_jti
+            .lock()
+            .map_err(|_| Error::internal("jti lock"))?;
         if !used.insert(jti) {
-            return Err("ticket jti already used".into());
+            return Err(Error::conflict("ticket jti already used"));
         }
         Ok(())
     }

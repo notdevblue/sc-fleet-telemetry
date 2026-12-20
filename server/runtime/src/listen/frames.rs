@@ -1,17 +1,14 @@
 //! Encode downlink envelopes. Payload meaning is not inspected.
 
+use shared_error::Result;
 use shared_protocol::{
     control_kind, encode_control, encode_envelope, Channel, ControlMessage, Envelope, Flags,
     MessageKind,
 };
 use shared_types::{PresenceState, SlotId};
 
-pub fn encode_control_frame(
-    message: &ControlMessage,
-    slot: SlotId,
-    seq: u32,
-) -> Result<Vec<u8>, String> {
-    let payload = encode_control(message).map_err(|err| format!("control encode: {err:?}"))?;
+pub fn encode_control_frame(message: &ControlMessage, slot: SlotId, seq: u32) -> Result<Vec<u8>> {
+    let payload = encode_control(message)?;
     let envelope = Envelope::from_parts(
         control_kind(message),
         Channel::Ctrl,
@@ -20,10 +17,10 @@ pub fn encode_control_frame(
         Flags::empty(),
         payload,
     );
-    encode_envelope(&envelope).map_err(|err| format!("envelope encode: {err:?}"))
+    encode_envelope(&envelope)
 }
 
-pub fn presence_frame(slot: SlotId, state: PresenceState, seq: u32) -> Result<Vec<u8>, String> {
+pub fn presence_frame(slot: SlotId, state: PresenceState, seq: u32) -> Result<Vec<u8>> {
     encode_control_frame(
         &ControlMessage::Presence {
             member_slot: slot,
@@ -34,22 +31,17 @@ pub fn presence_frame(slot: SlotId, state: PresenceState, seq: u32) -> Result<Ve
     )
 }
 
-pub fn heartbeat_frame(slot: SlotId, seq: u32) -> Result<Vec<u8>, String> {
+pub fn heartbeat_frame(slot: SlotId, seq: u32) -> Result<Vec<u8>> {
     encode_control_frame(&ControlMessage::Heartbeat, slot, seq)
 }
 
-pub fn rewrite_uplink(mut envelope: Envelope, slot: SlotId, seq: u32) -> Result<Vec<u8>, String> {
+pub fn rewrite_uplink(mut envelope: Envelope, slot: SlotId, seq: u32) -> Result<Vec<u8>> {
     envelope.header.member_slot = slot;
     envelope.header.seq = seq;
-    encode_envelope(&envelope).map_err(|err| format!("uplink reencode: {err:?}"))
+    encode_envelope(&envelope)
 }
 
-pub fn summary_frame(
-    slot: SlotId,
-    seq: u32,
-    payload: Vec<u8>,
-    flags: Flags,
-) -> Result<Vec<u8>, String> {
+pub fn summary_frame(slot: SlotId, seq: u32, payload: Vec<u8>, flags: Flags) -> Result<Vec<u8>> {
     let envelope = Envelope::from_parts(
         MessageKind::PubSummary,
         Channel::Summary,
@@ -58,5 +50,5 @@ pub fn summary_frame(
         flags,
         payload,
     );
-    encode_envelope(&envelope).map_err(|err| format!("summary encode: {err:?}"))
+    encode_envelope(&envelope)
 }
