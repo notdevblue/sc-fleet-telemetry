@@ -11,4 +11,4 @@ pub use claims::{
 pub use codec::{decode_claims, encode_claims};
 pub use role::TicketRole;
 pub use sign::sign_ticket;
-pub use verify::{unix_now_secs, verify_ticket, HmacTicketVerifier, TicketVerifier};
+pub use verify::{verify_ticket, HmacTicketVerifier, TicketVerifier};

@@ -2,9 +2,8 @@
 //!
 //! This crate knows nothing about game-specific payload fields. Protocol
 //! version, magic bytes, channels, message kinds, flags, payload ceilings,
-//! the live WebSocket path, and control messages are defined only here.
-//! Identifiers and presence state come from `shared-types`. Codec failures
-//! use `shared-error`.
+//! and control messages are defined only here. Identifiers and presence
+//! state come from `shared-types`. Codec failures use `shared-error`.
 //!
 //! Internal layout:
 //! - `frame`: envelope header, channel, kind, flags, encode/decode
@@ -12,9 +11,6 @@
 //! - `wire`: little-endian helpers used by control codecs
 
 #![forbid(unsafe_code)]
-
-/// Live WebSocket endpoint path. Server accept and later client connect both use this.
-pub const LIVE_WS_PATH: &str = "/live";
 
 pub mod control;
 pub mod frame;

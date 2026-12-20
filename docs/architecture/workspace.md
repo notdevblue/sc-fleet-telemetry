@@ -32,7 +32,6 @@ sc-fleet-telemetry/
       src/cli/
       src/config/                ServerConfig + 런타임 기본값 SSOT
       src/bootstrap/
-      src/listen/                server · handshake · session · hub · io · frames
   client/
     core/                        client-core. 수집·정규화·필터·전송 파이프라인
       src/collect/
@@ -91,10 +90,10 @@ workspace 멤버: `shared/types`, `shared/error`, `shared/protocol`, `shared/aut
 | 하위 패키지 메타데이터와 내부 의존성 | 각 `Cargo.toml`의 `.workspace = true` |
 | 슬롯/룸 식별자, 프레즌스 | `shared-types` |
 | 워크스페이스 공통 에러 (`Error`, `ErrorKind`, `Result`) | `shared-error` |
-| 프로토콜 버전, 매직 바이트, 채널/종류/플래그, 페이로드 상한, 수요 메시지, 라이브 WebSocket 경로 | `shared-protocol` |
-| 티켓 버전·TTL, 클레임, 역할, 검증 계약, unix 시계 (`unix_now_secs`) | `shared-auth` |
+| 프로토콜 버전, 매직 바이트, 채널/종류/플래그, 페이로드 상한, 수요 메시지 | `shared-protocol` |
+| 티켓 버전·TTL, 클레임, 역할, 검증 계약 | `shared-auth` |
 | 스키마 태그, protobuf 패키지, 공식 로컬 엔드포인트 | `adapters/starcitizen` |
-| 서버 bind, 틱, 타임아웃, 룸/멤버/연결 상한, 세션 read timeout, accept poll, env 키 | `server/runtime/src/config/defaults.rs` + `ServerConfig` |
+| 서버 bind, 틱, 타임아웃, 룸/멤버/연결 상한 | `server/runtime/src/config/defaults.rs` + `ServerConfig` |
 | 클라이언트 mock/endpoint 바인딩 | `client/runtime/src/config` (`ClientConfig`) |
 
 런타임 값은 앱과 여러 모듈에 흩뿌리지 않습니다. 페이로드 상한, 채널, 종류, 슬롯, 티켓처럼 서버와 클라가 같이 쓰는 값은 `shared/*`에만 둡니다.

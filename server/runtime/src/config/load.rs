@@ -12,37 +12,40 @@ impl ServerConfig {
         bind_override: Option<String>,
         tick_hz_override: Option<u32>,
     ) -> Result<Self> {
-        let mut config = Self::from_defaults();
-        config.bind = env_or(ENV_BIND, config.bind)?;
+        let mut bind = env_or("LIVE_BIND", DEFAULT_BIND.to_string())?;
         if let Some(value) = bind_override {
-            config.bind = value;
+            bind = value;
         }
 
-        let mut tick_hz = env_parse(ENV_TICK_HZ, config.limits.tick_hz)?;
+        let mut tick_hz = env_parse("LIVE_TICK_HZ", DEFAULT_TICK_HZ)?;
         if let Some(value) = tick_hz_override {
             tick_hz = value;
         }
 
-        config.ticket_secret = env_optional(ENV_TICKET_SECRET)?;
-        config.limits = load_limits(tick_hz)?;
-        Ok(config)
+        Ok(Self {
+            bind,
+            ticket_secret: env_optional("LIVE_TICKET_SECRET")?,
+            limits: load_limits(tick_hz)?,
+        })
     }
 }
 
 fn load_limits(tick_hz: u32) -> Result<EngineLimits> {
-    let mut limits = ServerConfig::default_limits();
-    limits.max_rooms = env_parse(ENV_MAX_ROOMS, limits.max_rooms)?;
-    limits.max_members_per_room = env_parse(ENV_MAX_MEMBERS_PER_ROOM, limits.max_members_per_room)?;
-    limits.max_connections = env_parse(ENV_MAX_CONN, limits.max_connections)?;
-    limits.tick_hz = tick_hz;
-    limits.send_queue_bytes = env_parse(ENV_SEND_QUEUE_BYTES, limits.send_queue_bytes)?;
-    limits.rss_soft_limit_bytes = env_parse(ENV_RSS_SOFT_LIMIT_BYTES, limits.rss_soft_limit_bytes)?;
-    limits.hello_timeout_secs = env_parse(ENV_HELLO_TIMEOUT_SECS, limits.hello_timeout_secs)?;
-    limits.heartbeat_secs = env_parse(ENV_HEARTBEAT_SECS, limits.heartbeat_secs)?;
-    limits.stale_after_secs = env_parse(ENV_STALE_AFTER_SECS, limits.stale_after_secs)?;
-    limits.disconnect_after_secs =
-        env_parse(ENV_DISCONNECT_AFTER_SECS, limits.disconnect_after_secs)?;
-    limits.reauth_interval_secs = env_parse(ENV_REAUTH_INTERVAL_SECS, limits.reauth_interval_secs)?;
-    limits.reauth_grace_secs = env_parse(ENV_REAUTH_GRACE_SECS, limits.reauth_grace_secs)?;
-    Ok(limits)
+    Ok(EngineLimits {
+        max_rooms: env_parse("LIVE_MAX_ROOMS", DEFAULT_MAX_ROOMS)?,
+        max_members_per_room: env_parse("LIVE_MAX_MEMBERS_PER_ROOM", DEFAULT_MAX_MEMBERS_PER_ROOM)?,
+        max_connections: env_parse("LIVE_MAX_CONN", DEFAULT_MAX_CONN)?,
+        tick_hz,
+        send_queue_bytes: env_parse("LIVE_SEND_QUEUE_BYTES", DEFAULT_SEND_QUEUE_BYTES)?,
+        rss_soft_limit_bytes: env_parse("LIVE_RSS_SOFT_LIMIT_BYTES", DEFAULT_RSS_SOFT_LIMIT_BYTES)?,
+        hello_timeout_secs: env_parse("LIVE_HELLO_TIMEOUT_SECS", DEFAULT_HELLO_TIMEOUT_SECS)?,
+        heartbeat_secs: env_parse("LIVE_HEARTBEAT_SECS", DEFAULT_HEARTBEAT_SECS)?,
+        stale_after_secs: env_parse("LIVE_STALE_AFTER_SECS", DEFAULT_STALE_AFTER_SECS)?,
+        disconnect_after_secs: env_parse(
+            "LIVE_DISCONNECT_AFTER_SECS",
+            DEFAULT_DISCONNECT_AFTER_SECS,
+        )?,
+        reauth_interval_secs: env_parse("LIVE_REAUTH_INTERVAL_SECS", DEFAULT_REAUTH_INTERVAL_SECS)?,
+        reauth_grace_secs: env_parse("LIVE_REAUTH_GRACE_SECS", DEFAULT_REAUTH_GRACE_SECS)?,
+    })
 }
