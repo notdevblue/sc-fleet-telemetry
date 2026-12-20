@@ -1,14 +1,8 @@
-mod channel;
-mod crc;
 mod decode;
 mod encode;
 mod envelope;
-mod flags;
-mod kind;
-mod limits;
+mod header;
 
-pub use channel::Channel;
-pub use crc::crc32c;
 pub use decode::{decode_envelope, decode_header};
 pub use encode::{encode_envelope, encode_header};
 pub use envelope::{
@@ -16,6 +10,4 @@ pub use envelope::{
     MAX_DETAIL_PAYLOAD, MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD, MAX_SUMMARY_PAYLOAD,
     PROTOCOL_VERSION,
 };
-pub use flags::Flags;
-pub use kind::MessageKind;
-pub use limits::max_payload_for;
+pub use header::{crc32c, max_payload_for, Channel, Flags, MessageKind};

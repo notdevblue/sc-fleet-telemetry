@@ -12,43 +12,45 @@
 sc-fleet-telemetry/
   shared/
     types/                       shared-types. 식별자, 프레즌스
-      src/identity/
-      src/presence/
+      src/identity.rs
+      src/presence.rs
     error/                       shared-error. 워크스페이스 공통 Error / ErrorKind / Result
     protocol/                    shared-protocol. 프레임, 제어 메시지, 채널
-      src/frame/
-      src/control/
+      src/frame/                 header · envelope · encode · decode
+      src/control/               types · encode · decode
+      src/wire.rs
     auth/                        shared-auth. 티켓 클레임, 역할, 검증 계약. 발급기는 이 계약 뒤 어댑터
-      src/ticket/
+      src/ticket/                claims · codec · crypto
   server/
     core/                        server-core. 룸 엔진
-      src/membership/
-      src/routing/
-      src/demand/
-      src/lifecycle/
-      src/engine/
+      src/membership/            room · slot · snapshot
+      src/routing.rs
+      src/demand.rs
+      src/lifecycle.rs
+      src/delivery.rs
+      src/engine/                types · state · session
     runtime/                     composition root. CLI · 설정 · wiring만
       src/main.rs
-      src/cli/
+      src/cli.rs
       src/config/                ServerConfig + 런타임 기본값 SSOT
-      src/bootstrap/
+      src/bootstrap.rs
       src/listen/                server · handshake · session · hub · io · frames
   client/
     core/                        client-core. 수집·정규화·필터·전송 파이프라인
-      src/collect/
-      src/normalize/
-      src/filter/
-      src/transport/
+      src/collect.rs
+      src/normalize.rs
+      src/filter.rs
+      src/transport.rs
     runtime/                     composition root. CLI · 설정 · wiring만
       src/main.rs
-      src/cli/
-      src/config/                ClientConfig
-      src/bootstrap/
+      src/cli.rs
+      src/config.rs              ClientConfig
+      src/bootstrap.rs
   adapters/
     starcitizen/                 adapter-starcitizen. SC 5.0 수집·스키마·매핑
-      src/schema/                태그, proto 경로, 로컬 엔드포인트 SSOT
-      src/collect/
-      src/norm/
+      src/schema.rs              태그, proto 경로, 로컬 엔드포인트 SSOT
+      src/collect.rs
+      src/norm/                  model · filter · presence · summary
   third_party/starcitizen-sdk/   공식 SDK 서브모듈 (`sc-5.0.4`)
   fixtures/telemetry/            mock 재생용 캡처
   deploy/                        리버스 프록시 공개 예시
@@ -95,7 +97,7 @@ workspace 멤버: `shared/types`, `shared/error`, `shared/protocol`, `shared/aut
 | 티켓 버전·TTL, 클레임, 역할, 검증 계약, unix 시계 (`unix_now_secs`) | `shared-auth` |
 | 스키마 태그, protobuf 패키지, 공식 로컬 엔드포인트 | `adapters/starcitizen` |
 | 서버 bind, 틱, 타임아웃, 룸/멤버/연결 상한, 세션 read timeout, accept poll, env 키 | `server/runtime/src/config/defaults.rs` + `ServerConfig` |
-| 클라이언트 mock/endpoint 바인딩 | `client/runtime/src/config` (`ClientConfig`) |
+| 클라이언트 mock/endpoint 바인딩 | `client/runtime/src/config.rs` (`ClientConfig`) |
 
 런타임 값은 앱과 여러 모듈에 흩뿌리지 않습니다. 페이로드 상한, 채널, 종류, 슬롯, 티켓처럼 서버와 클라가 같이 쓰는 값은 `shared/*`에만 둡니다.
 

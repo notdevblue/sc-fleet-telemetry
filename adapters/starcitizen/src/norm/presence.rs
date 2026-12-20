@@ -1,6 +1,6 @@
 //! proto3 presence: missing submessages, missing optionals, unspecified enums.
 
-use crate::schema::identity::SchemaPin;
+use crate::schema::SchemaPin;
 
 /// Whether a decoded field is an actual value or was not provided.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

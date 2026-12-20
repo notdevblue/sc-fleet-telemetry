@@ -1,9 +1,9 @@
 //! Decode control-plane payloads from compact little-endian bytes.
 
-use super::demand::{DetailDemand, DetailSubscribe, DetailUnsubscribe};
-use super::hello::{ClientKind, HelloPayload, ReauthPayload};
-use super::message::ControlMessage;
-use super::session::{ErrorCode, Kick, KICK_OR_ERROR_ERROR, KICK_OR_ERROR_KICK};
+use super::types::{
+    ClientKind, ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode,
+    HelloPayload, Kick, ReauthPayload, KICK_OR_ERROR_ERROR, KICK_OR_ERROR_KICK,
+};
 use crate::frame::MessageKind;
 use crate::wire::Reader;
 use shared_error::{Error, Result};

@@ -10,8 +10,8 @@
 
 | 경로 | 역할 |
 |---|---|
-| `adapters/starcitizen/src/schema/` | 스키마 태그, protobuf 패키지, 로컬 엔드포인트, SDK proto 경로 |
-| `adapters/starcitizen/src/collect/` | 로컬 수집기. `client-core`의 `Collector`를 구현 |
+| `adapters/starcitizen/src/schema.rs` | 스키마 태그, protobuf 패키지, 로컬 엔드포인트, SDK proto 경로 |
+| `adapters/starcitizen/src/collect.rs` | 로컬 수집기. `client-core`의 `Collector`를 구현 |
 | `adapters/starcitizen/src/norm/` | presence, 공유 필터, 요약 투영, 이벤트 추출 |
 
 의존: `client-core`, `shared-*`. 서버 크레이트는 의존하지 않습니다.

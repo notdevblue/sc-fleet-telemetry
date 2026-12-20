@@ -16,14 +16,15 @@ pub mod norm;
 pub mod schema;
 
 pub use collect::StarCitizenCollector;
-pub use norm::event::{DomainEvent, EventExtractor, EventKind};
-pub use norm::filter::{ShareGroup, ShareProfile, ShareProfileFilter};
-pub use norm::model::{DomainFrame, GameLink};
-pub use norm::presence::{EmptyPresenceMap, FieldPresence, PresenceDetector, PresenceMap};
-pub use norm::summary::{SummaryProjection, SummaryProjector, MVP_SUMMARY_GROUPS};
-pub use schema::identity::{SchemaPin, GAME_VERSION, PROTO_PACKAGE, SCHEMA_TAG};
-pub use schema::local::{DEFAULT_GRPC_ENDPOINT, DEFAULT_STREAM_HZ};
-pub use schema::source::{API_PROTO, PROTO_ROOT, SDK_ROOT, TYPES_PROTO};
+pub use norm::{
+    DomainEvent, DomainFrame, EmptyPresenceMap, EventExtractor, EventKind, FieldPresence, GameLink,
+    PresenceDetector, PresenceMap, ShareGroup, ShareProfile, ShareProfileFilter, SummaryProjection,
+    SummaryProjector, MVP_SUMMARY_GROUPS,
+};
+pub use schema::{
+    SchemaPin, API_PROTO, DEFAULT_GRPC_ENDPOINT, DEFAULT_STREAM_HZ, GAME_VERSION, PROTO_PACKAGE,
+    PROTO_ROOT, SCHEMA_TAG, SDK_ROOT, TYPES_PROTO,
+};
 
 /// Marker that this adapter is compiled only into the local client runtime.
 pub const CLIENT_ONLY: bool = true;

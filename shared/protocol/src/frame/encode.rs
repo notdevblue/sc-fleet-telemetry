@@ -1,8 +1,7 @@
 //! Encode a 24-byte header and a full envelope, filling length and CRC32C.
 
-use super::crc::crc32c_over_frame;
 use super::envelope::{Envelope, EnvelopeHeader, CRC_OFFSET, HEADER_LEN};
-use super::limits::max_payload_for;
+use super::header::{crc32c_over_frame, max_payload_for};
 use shared_error::{Error, Result};
 
 /// Encode the fixed header as 24 little-endian bytes.

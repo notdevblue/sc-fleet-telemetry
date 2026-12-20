@@ -1,8 +1,6 @@
 //! Fixed 24-byte little-endian envelope header.
 
-use super::channel::Channel;
-use super::flags::Flags;
-use super::kind::MessageKind;
+use super::header::{Channel, Flags, MessageKind};
 use shared_types::SlotId;
 
 /// `'S'`, `'L'`.

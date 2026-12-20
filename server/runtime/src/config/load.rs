@@ -1,10 +1,11 @@
 //! Load `ServerConfig` from defaults, environment, and CLI overrides.
 
+use std::env;
+
 use server_core::EngineLimits;
-use shared_error::Result;
+use shared_error::{Error, Result};
 
 use super::defaults::*;
-use super::env::{env_optional, env_or, env_parse};
 use super::server::ServerConfig;
 
 impl ServerConfig {
@@ -45,4 +46,34 @@ fn load_limits(tick_hz: u32) -> Result<EngineLimits> {
     limits.reauth_interval_secs = env_parse(ENV_REAUTH_INTERVAL_SECS, limits.reauth_interval_secs)?;
     limits.reauth_grace_secs = env_parse(ENV_REAUTH_GRACE_SECS, limits.reauth_grace_secs)?;
     Ok(limits)
+}
+
+fn env_or(key: &str, default: String) -> Result<String> {
+    match env::var(key) {
+        Ok(value) if !value.is_empty() => Ok(value),
+        Ok(_) | Err(env::VarError::NotPresent) => Ok(default),
+        Err(err) => Err(Error::config(format!("{key}: {err}"))),
+    }
+}
+
+fn env_parse<T>(key: &str, default: T) -> Result<T>
+where
+    T: std::str::FromStr,
+    T::Err: std::fmt::Display,
+{
+    match env::var(key) {
+        Ok(value) if !value.is_empty() => value
+            .parse()
+            .map_err(|err| Error::config(format!("{key}: {err}"))),
+        Ok(_) | Err(env::VarError::NotPresent) => Ok(default),
+        Err(err) => Err(Error::config(format!("{key}: {err}"))),
+    }
+}
+
+fn env_optional(key: &str) -> Result<Option<String>> {
+    match env::var(key) {
+        Ok(value) if !value.is_empty() => Ok(Some(value)),
+        Ok(_) | Err(env::VarError::NotPresent) => Ok(None),
+        Err(err) => Err(Error::config(format!("{key}: {err}"))),
+    }
 }

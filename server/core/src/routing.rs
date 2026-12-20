@@ -1,4 +1,6 @@
-//! Per-connection send queue policy.
+//! Tick routing, fan-out planning, and per-connection backpressure.
+
+use shared_types::SlotId;
 
 /// What to do when a viewer send queue is full.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,4 +29,12 @@ impl SendQueue {
     pub fn would_exceed(&self, additional: u32) -> bool {
         self.queued_bytes.saturating_add(additional) > self.capacity_bytes
     }
+}
+
+/// Slots included in one room tick.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct FanoutPlan {
+    pub tick_seq: u64,
+    pub changed_slots: Vec<SlotId>,
+    pub full_refresh: bool,
 }
