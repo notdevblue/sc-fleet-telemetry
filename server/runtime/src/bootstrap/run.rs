@@ -15,8 +15,8 @@ where
             cli::print_help();
             ExitCode::SUCCESS
         }
-        Err(CliError::Message(msg)) => {
-            eprintln!("server-runtime: {msg}");
+        Err(err) => {
+            eprintln!("server-runtime: {err}");
             cli::print_help();
             ExitCode::from(2)
         }

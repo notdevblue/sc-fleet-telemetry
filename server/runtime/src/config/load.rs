@@ -4,13 +4,14 @@ use server_core::EngineLimits;
 
 use super::defaults::*;
 use super::env::{env_optional, env_or, env_parse};
+use super::error::ConfigError;
 use super::server::ServerConfig;
 
 impl ServerConfig {
     pub fn from_env_and_cli(
         bind_override: Option<String>,
         tick_hz_override: Option<u32>,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, ConfigError> {
         let mut bind = env_or("LIVE_BIND", DEFAULT_BIND.to_string())?;
         if let Some(value) = bind_override {
             bind = value;
@@ -29,7 +30,7 @@ impl ServerConfig {
     }
 }
 
-fn load_limits(tick_hz: u32) -> Result<EngineLimits, String> {
+fn load_limits(tick_hz: u32) -> Result<EngineLimits, ConfigError> {
     Ok(EngineLimits {
         max_rooms: env_parse("LIVE_MAX_ROOMS", DEFAULT_MAX_ROOMS)?,
         max_members_per_room: env_parse("LIVE_MAX_MEMBERS_PER_ROOM", DEFAULT_MAX_MEMBERS_PER_ROOM)?,

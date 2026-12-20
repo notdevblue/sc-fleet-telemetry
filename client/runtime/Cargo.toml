@@ -17,3 +17,4 @@ client-core = { workspace = true }
 shared-auth = { workspace = true }
 shared-protocol = { workspace = true }
 shared-types = { workspace = true }
+thiserror = { workspace = true }

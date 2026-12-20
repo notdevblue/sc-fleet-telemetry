@@ -2,8 +2,8 @@
 
 use super::claims::{TicketClaims, TICKET_MAC_LEN};
 use super::codec::encode_claims;
+use super::error::TicketError;
 use super::mac::mac_bytes;
-use super::verify::TicketError;
 
 /// Sign claims with HMAC-SHA256. The returned bytes are `payload || mac`.
 pub fn sign_ticket(secret: &[u8], claims: &TicketClaims) -> Result<Vec<u8>, TicketError> {

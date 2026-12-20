@@ -9,4 +9,6 @@ pub mod config;
 mod listen;
 
 pub use bootstrap::{run, serve, serve_with_ready};
-pub use config::ServerConfig;
+pub use cli::CliError;
+pub use config::{ConfigError, ServerConfig};
+pub use listen::ListenError;

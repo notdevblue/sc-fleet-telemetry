@@ -4,6 +4,7 @@ mod auth;
 mod broadcast;
 mod clock;
 mod connection;
+mod error;
 mod frames;
 mod handshake;
 mod hub;
@@ -15,4 +16,5 @@ mod session;
 mod snapshot;
 mod uplink;
 
+pub use error::ListenError;
 pub use server::serve;

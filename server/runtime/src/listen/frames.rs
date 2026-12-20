@@ -6,12 +6,14 @@ use shared_protocol::{
 };
 use shared_types::{PresenceState, SlotId};
 
+use super::error::ListenError;
+
 pub fn encode_control_frame(
     message: &ControlMessage,
     slot: SlotId,
     seq: u32,
-) -> Result<Vec<u8>, String> {
-    let payload = encode_control(message).map_err(|err| format!("control encode: {err:?}"))?;
+) -> Result<Vec<u8>, ListenError> {
+    let payload = encode_control(message)?;
     let envelope = Envelope::from_parts(
         control_kind(message),
         Channel::Ctrl,
@@ -20,10 +22,14 @@ pub fn encode_control_frame(
         Flags::empty(),
         payload,
     );
-    encode_envelope(&envelope).map_err(|err| format!("envelope encode: {err:?}"))
+    Ok(encode_envelope(&envelope)?)
 }
 
-pub fn presence_frame(slot: SlotId, state: PresenceState, seq: u32) -> Result<Vec<u8>, String> {
+pub fn presence_frame(
+    slot: SlotId,
+    state: PresenceState,
+    seq: u32,
+) -> Result<Vec<u8>, ListenError> {
     encode_control_frame(
         &ControlMessage::Presence {
             member_slot: slot,
@@ -34,14 +40,18 @@ pub fn presence_frame(slot: SlotId, state: PresenceState, seq: u32) -> Result<Ve
     )
 }
 
-pub fn heartbeat_frame(slot: SlotId, seq: u32) -> Result<Vec<u8>, String> {
+pub fn heartbeat_frame(slot: SlotId, seq: u32) -> Result<Vec<u8>, ListenError> {
     encode_control_frame(&ControlMessage::Heartbeat, slot, seq)
 }
 
-pub fn rewrite_uplink(mut envelope: Envelope, slot: SlotId, seq: u32) -> Result<Vec<u8>, String> {
+pub fn rewrite_uplink(
+    mut envelope: Envelope,
+    slot: SlotId,
+    seq: u32,
+) -> Result<Vec<u8>, ListenError> {
     envelope.header.member_slot = slot;
     envelope.header.seq = seq;
-    encode_envelope(&envelope).map_err(|err| format!("uplink reencode: {err:?}"))
+    Ok(encode_envelope(&envelope)?)
 }
 
 pub fn summary_frame(
@@ -49,7 +59,7 @@ pub fn summary_frame(
     seq: u32,
     payload: Vec<u8>,
     flags: Flags,
-) -> Result<Vec<u8>, String> {
+) -> Result<Vec<u8>, ListenError> {
     let envelope = Envelope::from_parts(
         MessageKind::PubSummary,
         Channel::Summary,
@@ -58,5 +68,5 @@ pub fn summary_frame(
         flags,
         payload,
     );
-    encode_envelope(&envelope).map_err(|err| format!("summary encode: {err:?}"))
+    Ok(encode_envelope(&envelope)?)
 }

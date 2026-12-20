@@ -5,6 +5,7 @@ use std::sync::mpsc::Receiver;
 
 use tungstenite::{Error as WsError, Message};
 
+use super::error::ListenError;
 use super::handshake::Joined;
 use super::hub::Hub;
 use super::io::{is_idle_read, send_binary, LiveSocket};
@@ -17,7 +18,7 @@ pub fn connection_loop(
     joined: &Joined,
     shutdown: &AtomicBool,
     seq: &mut u32,
-) -> Result<(), String> {
+) -> Result<(), ListenError> {
     while !shutdown.load(Ordering::SeqCst) {
         while let Ok(frame) = rx.try_recv() {
             send_binary(ws, &frame)?;
@@ -36,8 +37,7 @@ pub fn connection_loop(
                 )?;
             }
             Ok(Message::Ping(payload)) => {
-                ws.send(Message::Pong(payload))
-                    .map_err(|err| format!("pong: {err}"))?;
+                ws.send(Message::Pong(payload))?;
             }
             Ok(Message::Close(_)) => break,
             Ok(_) => {}
@@ -54,7 +54,7 @@ pub fn connection_loop(
                 break;
             }
             Err(WsError::Protocol(_)) => break,
-            Err(err) => return Err(format!("read: {err}")),
+            Err(err) => return Err(err.into()),
         }
     }
     Ok(())

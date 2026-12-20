@@ -2,13 +2,14 @@
 
 use std::collections::HashSet;
 use std::sync::mpsc::Sender;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use server_core::RoomEngine;
 use shared_auth::HmacTicketVerifier;
 use shared_types::{RoomId, SlotId};
 
+use super::error::ListenError;
 use crate::config::ServerConfig;
 
 pub struct ConnHandle {
@@ -28,7 +29,7 @@ pub struct Hub {
 }
 
 impl Hub {
-    pub fn from_config(config: &ServerConfig) -> Result<Self, String> {
+    pub fn from_config(config: &ServerConfig) -> Result<Self, ListenError> {
         let secret = config.require_ticket_secret()?;
         Ok(Self {
             engine: Mutex::new(RoomEngine::new(config.limits)),
@@ -40,17 +41,28 @@ impl Hub {
         })
     }
 
-    pub fn next_id(&self) -> Result<u64, String> {
-        let mut next = self.next_conn_id.lock().map_err(|_| "conn id lock")?;
+    pub fn lock_engine(&self) -> Result<MutexGuard<'_, RoomEngine>, ListenError> {
+        self.engine.lock().map_err(|_| ListenError::EngineLock)
+    }
+
+    pub fn lock_connections(&self) -> Result<MutexGuard<'_, Vec<ConnHandle>>, ListenError> {
+        self.connections.lock().map_err(|_| ListenError::ConnLock)
+    }
+
+    pub fn next_id(&self) -> Result<u64, ListenError> {
+        let mut next = self
+            .next_conn_id
+            .lock()
+            .map_err(|_| ListenError::ConnIdLock)?;
         let id = *next;
         *next = next.saturating_add(1);
         Ok(id)
     }
 
-    pub fn remember_jti(&self, jti: String) -> Result<(), String> {
-        let mut used = self.used_jti.lock().map_err(|_| "jti lock")?;
+    pub fn remember_jti(&self, jti: String) -> Result<(), ListenError> {
+        let mut used = self.used_jti.lock().map_err(|_| ListenError::JtiLock)?;
         if !used.insert(jti) {
-            return Err("ticket jti already used".into());
+            return Err(ListenError::JtiAlreadyUsed);
         }
         Ok(())
     }

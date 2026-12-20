@@ -7,10 +7,3 @@ pub struct Cli {
     pub bind: Option<String>,
     pub tick_hz: Option<u32>,
 }
-
-/// CLI parse outcome.
-#[derive(Debug)]
-pub enum CliError {
-    Help,
-    Message(String),
-}

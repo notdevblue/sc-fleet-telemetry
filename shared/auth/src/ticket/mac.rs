@@ -1,7 +1,7 @@
 //! HMAC-SHA256 over ticket payload bytes. Comparison is constant-time.
 
 use super::claims::TICKET_MAC_LEN;
-use super::verify::TicketError;
+use super::error::TicketError;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 

@@ -2,17 +2,8 @@
 
 use super::claims::{TicketClaims, TICKET_MAC_LEN, TICKET_VERSION};
 use super::codec::decode_claims;
+use super::error::TicketError;
 use super::mac::mac_matches;
-
-/// Ticket verification failures. Implementations must not include token bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TicketError {
-    Malformed,
-    BadSignature,
-    Expired,
-    UnsupportedVersion,
-    SchemaMismatch,
-}
 
 /// HMAC-SHA256 ticket verify contract.
 pub trait TicketVerifier {

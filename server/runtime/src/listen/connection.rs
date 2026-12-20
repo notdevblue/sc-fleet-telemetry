@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::broadcast::broadcast;
+use super::error::ListenError;
 use super::handshake::{accept_hello, upgrade, Joined};
 use super::hub::{ConnHandle, Hub};
 use super::io::LiveSocket;
@@ -17,10 +18,8 @@ pub fn handle_connection(
     stream: std::net::TcpStream,
     hub: Arc<Hub>,
     shutdown: Arc<AtomicBool>,
-) -> Result<(), String> {
-    stream
-        .set_read_timeout(Some(hub.hello_timeout))
-        .map_err(|err| format!("hello timeout: {err}"))?;
+) -> Result<(), ListenError> {
+    stream.set_read_timeout(Some(hub.hello_timeout))?;
     let _ = stream.set_nodelay(true);
     let mut ws = upgrade(stream)?;
     let joined = accept_hello(&mut ws, &hub)?;
@@ -32,7 +31,7 @@ fn run_session(
     hub: Arc<Hub>,
     joined: Joined,
     shutdown: Arc<AtomicBool>,
-) -> Result<(), String> {
+) -> Result<(), ListenError> {
     let mut conn_id = 0;
     let mut seq = 1;
     let result = match setup_session(ws, &hub, &joined, &mut conn_id) {
@@ -43,7 +42,7 @@ fn run_session(
                 .set_read_timeout(Some(Duration::from_millis(50)))
             {
                 Ok(()) => connection_loop(ws, &rx, &hub, &joined, &shutdown, &mut seq),
-                Err(err) => Err(format!("read timeout: {err}")),
+                Err(err) => Err(err.into()),
             }
         }
         Err(err) => Err(err),
@@ -58,11 +57,11 @@ fn setup_session(
     hub: &Hub,
     joined: &Joined,
     conn_id: &mut u64,
-) -> Result<(Receiver<Vec<u8>>, u32), String> {
+) -> Result<(Receiver<Vec<u8>>, u32), ListenError> {
     let (tx, rx) = mpsc::channel();
     *conn_id = hub.next_id()?;
     {
-        let mut connections = hub.connections.lock().map_err(|_| "conn lock")?;
+        let mut connections = hub.lock_connections()?;
         connections.push(ConnHandle {
             id: *conn_id,
             room_id: joined.room_id.clone(),

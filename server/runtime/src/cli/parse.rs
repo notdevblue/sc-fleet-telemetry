@@ -1,6 +1,7 @@
 //! Server CLI parsing. Does not load engine defaults.
 
-use super::types::{Cli, CliError};
+use super::error::CliError;
+use super::types::Cli;
 
 pub fn parse<I>(args: I) -> Result<Cli, CliError>
 where
@@ -17,21 +18,23 @@ where
             "--bind" => {
                 bind = Some(
                     args.next()
-                        .ok_or_else(|| CliError::Message("--bind requires host:port".into()))?,
+                        .ok_or(CliError::MissingValue { flag: "--bind" })?,
                 );
             }
             "--tick-hz" => {
                 let raw = args
                     .next()
-                    .ok_or_else(|| CliError::Message("--tick-hz requires a number".into()))?;
-                tick_hz =
-                    Some(raw.parse().map_err(|_| {
-                        CliError::Message(format!("invalid --tick-hz value: {raw}"))
-                    })?);
+                    .ok_or(CliError::MissingValue { flag: "--tick-hz" })?;
+                tick_hz = Some(
+                    raw.parse()
+                        .map_err(|_| CliError::InvalidTickHz { value: raw })?,
+                );
             }
             "--help" | "-h" => return Err(CliError::Help),
             other => {
-                return Err(CliError::Message(format!("unknown argument: {other}")));
+                return Err(CliError::UnknownArgument {
+                    arg: other.to_string(),
+                });
             }
         }
     }

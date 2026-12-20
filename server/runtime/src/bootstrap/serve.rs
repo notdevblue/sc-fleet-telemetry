@@ -5,10 +5,10 @@ use std::sync::mpsc::Sender;
 use std::sync::Arc;
 
 use crate::config::ServerConfig;
-use crate::listen;
+use crate::listen::{self, ListenError};
 
 /// Listen on the configured bind address until the process is stopped.
-pub fn serve(config: ServerConfig) -> Result<(), String> {
+pub fn serve(config: ServerConfig) -> Result<(), ListenError> {
     listen::serve(config, Arc::new(AtomicBool::new(false)), None)
 }
 
@@ -17,6 +17,6 @@ pub fn serve_with_ready(
     config: ServerConfig,
     shutdown: Arc<AtomicBool>,
     ready: Option<Sender<std::net::SocketAddr>>,
-) -> Result<(), String> {
+) -> Result<(), ListenError> {
     listen::serve(config, shutdown, ready)
 }

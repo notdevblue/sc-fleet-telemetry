@@ -5,6 +5,7 @@ use shared_types::{RoomId, SlotId};
 
 use super::auth::can_publish;
 use super::broadcast::broadcast;
+use super::error::ListenError;
 use super::frames::rewrite_uplink;
 use super::hub::Hub;
 
@@ -15,12 +16,12 @@ pub fn publish(
     client_kind: ClientKind,
     envelope: Envelope,
     seq: &mut u32,
-) -> Result<(), String> {
+) -> Result<(), ListenError> {
     if !can_publish(client_kind) {
-        return Err("viewer cannot publish".into());
+        return Err(ListenError::ViewerCannotPublish);
     }
     if !envelope.header.flags.privacy_applied() {
-        return Err("publish frame missing privacy flag".into());
+        return Err(ListenError::MissingPrivacyFlag);
     }
 
     store_if_needed(hub, room_id, slot, &envelope)?;
@@ -34,19 +35,21 @@ fn store_if_needed(
     room_id: &RoomId,
     slot: SlotId,
     envelope: &Envelope,
-) -> Result<(), String> {
+) -> Result<(), ListenError> {
     let kind = envelope.header.kind();
     let channel = envelope.header.channel();
-    let mut engine = hub.engine.lock().map_err(|_| "engine lock")?;
+    let mut engine = hub.lock_engine()?;
     match (kind, channel) {
         (Some(MessageKind::PubSummary), _)
-        | (Some(MessageKind::PubKeyframe), Some(Channel::Summary)) => engine
-            .store_summary(room_id, slot, envelope.payload.clone())
-            .map_err(|err| format!("engine: {err:?}")),
+        | (Some(MessageKind::PubKeyframe), Some(Channel::Summary)) => {
+            engine.store_summary(room_id, slot, envelope.payload.clone())?;
+            Ok(())
+        }
         (Some(MessageKind::PubDetail), _)
-        | (Some(MessageKind::PubKeyframe), Some(Channel::Detail)) => engine
-            .store_detail(room_id, slot, envelope.payload.clone())
-            .map_err(|err| format!("engine: {err:?}")),
+        | (Some(MessageKind::PubKeyframe), Some(Channel::Detail)) => {
+            engine.store_detail(room_id, slot, envelope.payload.clone())?;
+            Ok(())
+        }
         _ => Ok(()),
     }
 }

@@ -1,8 +1,8 @@
 //! Compact binary serialization of ticket claims. HMAC is applied separately.
 
 use super::claims::{TicketClaims, MAX_TICKET_FIELD_LEN};
+use super::error::TicketError;
 use super::role::TicketRole;
-use super::verify::TicketError;
 use shared_types::RoomId;
 
 /// Encode claims as length-prefixed little-endian bytes. Does not append a MAC.
