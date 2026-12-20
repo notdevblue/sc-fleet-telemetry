@@ -1,6 +1,6 @@
 # 라이선스와 약관
 
-[위키 홈](../README.md) · [어댑터](../adapters/starcitizen.md) · [Phase 0 체크리스트](../planning/phase0-checklist.md)
+[위키 홈](../README.md) · [수집 어댑터](../adapters/starcitizen.md) · [Phase 0 체크리스트](../planning/phase0-checklist.md)
 
 이 저장소의 애플리케이션 코드 라이선스는 아직 지정하지 않았습니다.
 
