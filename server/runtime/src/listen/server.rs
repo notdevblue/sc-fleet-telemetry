@@ -10,8 +10,8 @@ use std::time::Duration;
 
 use shared_error::{Error, Result};
 
-use super::connection::handle_connection;
 use super::hub::Hub;
+use super::session::handle_connection;
 use crate::config::ServerConfig;
 
 /// Bind `config.bind` and serve until `shutdown` is set.
@@ -30,11 +30,17 @@ pub fn serve(
         let _ = ready.send(local);
     }
 
+    let accept_poll = config.accept_poll_interval;
     let hub = Arc::new(Hub::from_config(&config)?);
-    accept_loop(listener, hub, shutdown)
+    accept_loop(listener, hub, shutdown, accept_poll)
 }
 
-fn accept_loop(listener: TcpListener, hub: Arc<Hub>, shutdown: Arc<AtomicBool>) -> Result<()> {
+fn accept_loop(
+    listener: TcpListener,
+    hub: Arc<Hub>,
+    shutdown: Arc<AtomicBool>,
+    accept_poll: Duration,
+) -> Result<()> {
     let mut workers = Vec::new();
     while !shutdown.load(Ordering::SeqCst) {
         match listener.accept() {
@@ -52,7 +58,7 @@ fn accept_loop(listener: TcpListener, hub: Arc<Hub>, shutdown: Arc<AtomicBool>) 
                 }));
             }
             Err(err) if err.kind() == ErrorKind::WouldBlock => {
-                thread::sleep(Duration::from_millis(20));
+                thread::sleep(accept_poll);
             }
             Err(err) => return Err(err.into()),
         }

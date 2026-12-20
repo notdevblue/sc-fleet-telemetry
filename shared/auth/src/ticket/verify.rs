@@ -1,9 +1,19 @@
 //! Ticket verification contract and HMAC-SHA256 implementation.
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use super::claims::{TicketClaims, TICKET_MAC_LEN, TICKET_VERSION};
 use super::codec::decode_claims;
 use super::mac::mac_matches;
 use shared_error::{Error, Result};
+
+/// Unix seconds used when a caller does not inject `now_unix` into [`verify_ticket`].
+pub fn unix_now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .unwrap_or(0)
+}
 
 /// HMAC-SHA256 ticket verify contract.
 pub trait TicketVerifier {
