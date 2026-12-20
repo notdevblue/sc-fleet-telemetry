@@ -9,6 +9,7 @@ members = [
     "client/core",
     "client/runtime",
     "adapters/starcitizen",
+    "local-demo",
 ]
 
 [workspace.package]
@@ -23,7 +24,9 @@ shared-types = { path = "shared/types" }
 shared-protocol = { path = "shared/protocol" }
 shared-auth = { path = "shared/auth" }
 server-core = { path = "server/core" }
+server-runtime = { path = "server/runtime" }
 client-core = { path = "client/core" }
+client-runtime = { path = "client/runtime" }
 adapter-starcitizen = { path = "adapters/starcitizen" }
 hmac = "0.12"
 sha2 = "0.10"

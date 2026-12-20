@@ -6,7 +6,7 @@
 //!
 //! Internal layout:
 //! - `schema`: tag, package, local endpoint, SDK proto paths
-//! - `collect`: SC collector implementing `client-core`
+//! - `collect`: SC collector and mock source implementing `client-core`
 //! - `norm`: presence, share-profile filter, summary, events
 
 #![forbid(unsafe_code)]
@@ -15,7 +15,7 @@ pub mod collect;
 pub mod norm;
 pub mod schema;
 
-pub use collect::StarCitizenCollector;
+pub use collect::{MockTelemetrySource, StarCitizenCollector};
 pub use norm::event::{DomainEvent, EventExtractor, EventKind};
 pub use norm::filter::{ShareGroup, ShareProfile, ShareProfileFilter};
 pub use norm::model::{DomainFrame, GameLink};

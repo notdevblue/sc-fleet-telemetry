@@ -36,6 +36,7 @@ git clone --recurse-submodules https://github.com/notdevblue/sc-fleet-telemetry.
 cargo check --workspace
 cargo run -p server-runtime -- --health
 cargo run -p client-runtime -- --mock
+cargo run --bin local-demo
 ```
 
 자세한 실행 방법은 [문서 위키](docs/README.md)를 보세요.

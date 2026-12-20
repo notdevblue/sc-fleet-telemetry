@@ -1,0 +1,22 @@
+[package]
+name = "local-demo"
+description = "One-command local demo: start the server, publish mock frames, and subscribe over WebSocket."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "local-demo"
+path = "src/main.rs"
+
+[dependencies]
+adapter-starcitizen = { workspace = true }
+client-core = { workspace = true }
+client-runtime = { workspace = true }
+server-core = { workspace = true }
+server-runtime = { workspace = true }
+shared-auth = { workspace = true }
+shared-protocol = { workspace = true }
+shared-types = { workspace = true }
