@@ -13,8 +13,8 @@
 
 | 크레이트 | 의존해도 되는 것 |
 |---|---|
-| `shared-types` | 표준 라이브러리만 |
-| `shared-protocol`, `shared-auth` | `shared-types` |
+| `shared-types`, `shared-error` | 표준 라이브러리만 |
+| `shared-protocol`, `shared-auth` | `shared-types`, `shared-error` |
 | `server/*` | `shared/*`만. `server-runtime`은 조립을 위해 `server-core`도 참조 |
 | `client/core` | `shared/*`만 |
 | `adapters/*` | `client/core`와 `shared/*` |
@@ -27,7 +27,9 @@
 ## 2. 모듈·파일 작성 원칙
 
 - `mod.rs`에는 모듈 선언(`mod ...;`)과 공개 재수출(`pub use ...;`)만 둡니다. 구현 로직이나 큰 타입 정의를 `mod.rs`에 넣지 않습니다.
-- **한 파일 = 한 책임**으로 작게 나눕니다. 관련 없는 코드를 같은 폴더나 같은 파일에 섞지 않습니다.
+- 관련 없는 코드를 같은 폴더나 같은 파일에 섞지 않습니다. 서로 다른 관심사만 경계를 나눕니다.
+- 의미 없이 폴더나 파일을 10~30줄짜리로 과도하게 조각내지 않습니다. 성질이 같은 코드는 가까이 묶습니다.
+- 에러 처리는 `shared/error` 한곳에서 관리합니다. 모듈마다 `error.rs`나 별도 에러 enum을 남발하지 않고, 나머지 크레이트는 `shared_error::{Error, ErrorKind, Result}`만 사용합니다. 와이어 규격 값인 프로토콜 `ErrorCode`는 유지합니다.
 - 하드코딩을 피하고 Single Source of Truth(SSOT)를 유지합니다.
   - 패키지 메타데이터와 내부 의존성은 루트 `Cargo.toml`의 `[workspace.package]`, `[workspace.dependencies]`를 `.workspace = true`로 참조합니다.
   - 프로토콜 상수는 `shared/protocol`에만 둡니다.

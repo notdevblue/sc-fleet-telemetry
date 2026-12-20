@@ -3,10 +3,10 @@
 use super::claims::{TicketClaims, TICKET_MAC_LEN};
 use super::codec::encode_claims;
 use super::mac::mac_bytes;
-use super::verify::TicketError;
+use shared_error::Result;
 
 /// Sign claims with HMAC-SHA256. The returned bytes are `payload || mac`.
-pub fn sign_ticket(secret: &[u8], claims: &TicketClaims) -> Result<Vec<u8>, TicketError> {
+pub fn sign_ticket(secret: &[u8], claims: &TicketClaims) -> Result<Vec<u8>> {
     let payload = encode_claims(claims)?;
     let mac = mac_bytes(secret, &payload)?;
     let mut token = payload;

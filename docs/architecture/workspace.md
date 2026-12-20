@@ -14,6 +14,7 @@ sc-fleet-telemetry/
     types/                       shared-types. 식별자, 프레즌스
       src/identity/
       src/presence/
+    error/                       shared-error. 워크스페이스 공통 Error / ErrorKind / Result
     protocol/                    shared-protocol. 프레임, 제어 메시지, 채널
       src/frame/
       src/control/
@@ -54,17 +55,18 @@ sc-fleet-telemetry/
   Cargo.toml                     workspace 멤버·패키지 메타·의존성 SSOT
 ```
 
-workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core`, `server/runtime`, `client/core`, `client/runtime`, `adapters/starcitizen`. 이후 수집 어댑터(`eve` 등)는 `adapters/` 아래에 같은 방식으로 추가합니다. 앞단·인증 발급 구현은 코어 크레이트에 넣지 않습니다.
+workspace 멤버: `shared/types`, `shared/error`, `shared/protocol`, `shared/auth`, `server/core`, `server/runtime`, `client/core`, `client/runtime`, `adapters/starcitizen`. 이후 수집 어댑터(`eve` 등)는 `adapters/` 아래에 같은 방식으로 추가합니다. 앞단·인증 발급 구현은 코어 크레이트에 넣지 않습니다.
 
-각 크레이트 `src/` 안에서도 책임이 다른 코드를 한 폴더에 평평하게 두지 않습니다.
+각 크레이트 `src/` 안에서도 책임이 다른 코드를 한 폴더에 평평하게 두지 않습니다. 성질이 같은 코드는 가까이 두고, 의미 없는 미세 파일 파편화는 피합니다. 에러 타입은 `shared/error`에만 둡니다.
 
 ## 단방향 의존성
 
 | 크레이트 | 의존해도 되는 것 | 의존하면 안 되는 것 |
 |---|---|---|
 | `shared-types` | 표준 라이브러리 | 다른 workspace 크레이트 |
-| `shared-protocol` | `shared-types` | `server/*`, `client/*`, `adapters/*`, `shared-auth` |
-| `shared-auth` | `shared-types` | `server/*`, `client/*`, `adapters/*`, `shared-protocol` |
+| `shared-error` | 표준 라이브러리 | 다른 workspace 크레이트 |
+| `shared-protocol` | `shared-types`, `shared-error` | `server/*`, `client/*`, `adapters/*`, `shared-auth` |
+| `shared-auth` | `shared-types`, `shared-error` | `server/*`, `client/*`, `adapters/*`, `shared-protocol` |
 | `server-core` | `shared-*` | `client/*`, `adapters/*`, `server-runtime` |
 | `server-runtime` | `server-core`, `shared-*` | `client/*`, `adapters/*` |
 | `client-core` | `shared-*` | `server/*`, `adapters/*` |
@@ -87,6 +89,7 @@ workspace 멤버: `shared/types`, `shared/protocol`, `shared/auth`, `server/core
 | workspace 멤버, 패키지 버전/edition/license, 크레이트 path | 루트 `Cargo.toml` |
 | 하위 패키지 메타데이터와 내부 의존성 | 각 `Cargo.toml`의 `.workspace = true` |
 | 슬롯/룸 식별자, 프레즌스 | `shared-types` |
+| 워크스페이스 공통 에러 (`Error`, `ErrorKind`, `Result`) | `shared-error` |
 | 프로토콜 버전, 매직 바이트, 채널/종류/플래그, 페이로드 상한, 수요 메시지 | `shared-protocol` |
 | 티켓 버전·TTL, 클레임, 역할, 검증 계약 | `shared-auth` |
 | 스키마 태그, protobuf 패키지, 공식 로컬 엔드포인트 | `adapters/starcitizen` |

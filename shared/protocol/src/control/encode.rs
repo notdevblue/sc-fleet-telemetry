@@ -1,12 +1,12 @@
 //! Encode control-plane payloads as compact little-endian bytes.
 
 use super::demand::{DetailDemand, DetailSubscribe, DetailUnsubscribe};
-use super::error::ControlError;
 use super::hello::{HelloPayload, ReauthPayload};
 use super::message::ControlMessage;
 use super::session::{ErrorCode, Kick, KICK_OR_ERROR_ERROR, KICK_OR_ERROR_KICK};
 use crate::frame::MessageKind;
 use crate::wire::{write_bytes, write_str, write_u16, write_u32, write_u8};
+use shared_error::Result;
 use shared_types::{PresenceState, SlotId};
 
 /// Envelope kind that carries this control message.
@@ -24,7 +24,7 @@ pub fn control_kind(message: &ControlMessage) -> MessageKind {
 }
 
 /// Encode a tagged control message payload. Envelope kind comes from [`control_kind`].
-pub fn encode_control(message: &ControlMessage) -> Result<Vec<u8>, ControlError> {
+pub fn encode_control(message: &ControlMessage) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     match message {
         ControlMessage::Hello(payload) => encode_hello(&mut out, payload)?,
@@ -44,7 +44,7 @@ pub fn encode_control(message: &ControlMessage) -> Result<Vec<u8>, ControlError>
     Ok(out)
 }
 
-fn encode_hello(out: &mut Vec<u8>, payload: &HelloPayload) -> Result<(), ControlError> {
+fn encode_hello(out: &mut Vec<u8>, payload: &HelloPayload) -> Result<()> {
     write_bytes(out, &payload.ticket)?;
     write_u8(out, payload.client_kind.as_u8());
     write_str(out, &payload.schema_tag)?;
@@ -53,7 +53,7 @@ fn encode_hello(out: &mut Vec<u8>, payload: &HelloPayload) -> Result<(), Control
     Ok(())
 }
 
-fn encode_reauth(out: &mut Vec<u8>, payload: &ReauthPayload) -> Result<(), ControlError> {
+fn encode_reauth(out: &mut Vec<u8>, payload: &ReauthPayload) -> Result<()> {
     write_bytes(out, &payload.ticket)
 }
 
@@ -61,7 +61,7 @@ fn encode_slot(out: &mut Vec<u8>, slot: SlotId) {
     write_u32(out, slot.raw());
 }
 
-fn encode_kick(out: &mut Vec<u8>, payload: &Kick) -> Result<(), ControlError> {
+fn encode_kick(out: &mut Vec<u8>, payload: &Kick) -> Result<()> {
     write_u8(out, KICK_OR_ERROR_KICK);
     write_str(out, payload.room_id.as_str())?;
     write_str(out, &payload.member_id)?;

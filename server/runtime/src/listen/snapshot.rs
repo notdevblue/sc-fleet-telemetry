@@ -1,5 +1,6 @@
 //! Send current live summaries to a newly joined connection.
 
+use shared_error::{Error, Result};
 use shared_protocol::Flags;
 use shared_types::PresenceState;
 
@@ -12,12 +13,13 @@ pub fn send_join_snapshot(
     hub: &Hub,
     room_id: &shared_types::RoomId,
     slot: shared_types::SlotId,
-) -> Result<u32, String> {
+) -> Result<u32> {
     let snapshot = {
-        let engine = hub.engine.lock().map_err(|_| "engine lock")?;
-        engine
-            .snapshot(room_id)
-            .map_err(|err| format!("engine: {err:?}"))?
+        let engine = hub
+            .engine
+            .lock()
+            .map_err(|_| Error::internal("engine lock"))?;
+        engine.snapshot(room_id)?
     };
 
     let mut seq = 1u32;

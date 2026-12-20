@@ -8,6 +8,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
+use shared_error::{Error, Result};
+
 use super::connection::handle_connection;
 use super::hub::Hub;
 use crate::config::ServerConfig;
@@ -17,16 +19,12 @@ pub fn serve(
     config: ServerConfig,
     shutdown: Arc<AtomicBool>,
     ready: Option<Sender<std::net::SocketAddr>>,
-) -> Result<(), String> {
+) -> Result<()> {
     let _ = config.require_ticket_secret()?;
-    let listener =
-        TcpListener::bind(&config.bind).map_err(|err| format!("bind {}: {err}", config.bind))?;
-    listener
-        .set_nonblocking(true)
-        .map_err(|err| format!("nonblocking listen: {err}"))?;
-    let local = listener
-        .local_addr()
-        .map_err(|err| format!("local addr: {err}"))?;
+    let listener = TcpListener::bind(&config.bind)
+        .map_err(|err| Error::io(format!("bind {}: {err}", config.bind)).with_source(err))?;
+    listener.set_nonblocking(true)?;
+    let local = listener.local_addr()?;
     println!("server-runtime listening on {local}");
     if let Some(ready) = ready {
         let _ = ready.send(local);
@@ -36,11 +34,7 @@ pub fn serve(
     accept_loop(listener, hub, shutdown)
 }
 
-fn accept_loop(
-    listener: TcpListener,
-    hub: Arc<Hub>,
-    shutdown: Arc<AtomicBool>,
-) -> Result<(), String> {
+fn accept_loop(listener: TcpListener, hub: Arc<Hub>, shutdown: Arc<AtomicBool>) -> Result<()> {
     let mut workers = Vec::new();
     while !shutdown.load(Ordering::SeqCst) {
         match listener.accept() {
@@ -60,7 +54,7 @@ fn accept_loop(
             Err(err) if err.kind() == ErrorKind::WouldBlock => {
                 thread::sleep(Duration::from_millis(20));
             }
-            Err(err) => return Err(format!("accept: {err}")),
+            Err(err) => return Err(err.into()),
         }
         workers.retain(|worker| !worker.is_finished());
     }

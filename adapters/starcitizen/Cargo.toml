@@ -9,5 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 client-core = { workspace = true }
+shared-error = { workspace = true }
 shared-protocol = { workspace = true }
 shared-types = { workspace = true }

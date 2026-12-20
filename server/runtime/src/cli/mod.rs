@@ -6,4 +6,4 @@ mod types;
 
 pub use help::print_help;
 pub use parse::parse;
-pub use types::{Cli, CliError};
+pub use types::{Cli, CliParse};

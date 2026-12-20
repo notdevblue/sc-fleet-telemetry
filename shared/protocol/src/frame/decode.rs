@@ -2,15 +2,15 @@
 
 use super::crc::crc32c_over_frame;
 use super::envelope::{Envelope, EnvelopeHeader, HEADER_LEN, MAGIC, PROTOCOL_VERSION};
-use super::error::FrameError;
 use super::flags::Flags;
 use super::limits::max_payload_for;
+use shared_error::{Error, Result};
 use shared_types::SlotId;
 
 /// Decode a 24-byte header. Does not validate magic, version, or CRC.
-pub fn decode_header(bytes: &[u8]) -> Result<EnvelopeHeader, FrameError> {
+pub fn decode_header(bytes: &[u8]) -> Result<EnvelopeHeader> {
     if bytes.len() < HEADER_LEN {
-        return Err(FrameError::Truncated);
+        return Err(Error::protocol("truncated envelope header"));
     }
     Ok(EnvelopeHeader {
         magic: [bytes[0], bytes[1]],
@@ -27,20 +27,22 @@ pub fn decode_header(bytes: &[u8]) -> Result<EnvelopeHeader, FrameError> {
 }
 
 /// Decode one envelope and check magic, version, kind, channel, lengths, and CRC.
-pub fn decode_envelope(bytes: &[u8]) -> Result<Envelope, FrameError> {
+pub fn decode_envelope(bytes: &[u8]) -> Result<Envelope> {
     let header = decode_header(bytes)?;
     if header.magic != MAGIC {
-        return Err(FrameError::InvalidMagic);
+        return Err(Error::protocol("invalid envelope magic"));
     }
     if header.ver != PROTOCOL_VERSION {
-        return Err(FrameError::UnsupportedVersion);
+        return Err(Error::protocol("unsupported protocol version"));
     }
-    let kind = header.kind().ok_or(FrameError::UnknownKind)?;
+    let kind = header
+        .kind()
+        .ok_or_else(|| Error::protocol("unknown message kind"))?;
     if header.channel().is_none() {
-        return Err(FrameError::UnknownChannel);
+        return Err(Error::protocol("unknown channel"));
     }
     if header.payload_len > max_payload_for(kind) {
-        return Err(FrameError::PayloadTooLarge);
+        return Err(Error::limit("payload too large"));
     }
 
     let ext_len = header.header_len as usize;
@@ -48,17 +50,17 @@ pub fn decode_envelope(bytes: &[u8]) -> Result<Envelope, FrameError> {
     let total = HEADER_LEN
         .checked_add(ext_len)
         .and_then(|n| n.checked_add(payload_len))
-        .ok_or(FrameError::Truncated)?;
+        .ok_or_else(|| Error::protocol("truncated envelope"))?;
     if bytes.len() < total {
-        return Err(FrameError::Truncated);
+        return Err(Error::protocol("truncated envelope"));
     }
     if bytes.len() != total {
-        return Err(FrameError::HeaderLenMismatch);
+        return Err(Error::protocol("envelope header length mismatch"));
     }
 
     let expected = crc32c_over_frame(&bytes[..total], HEADER_LEN);
     if expected != header.crc32c {
-        return Err(FrameError::CrcMismatch);
+        return Err(Error::protocol("envelope crc mismatch"));
     }
 
     let payload_start = HEADER_LEN + ext_len;

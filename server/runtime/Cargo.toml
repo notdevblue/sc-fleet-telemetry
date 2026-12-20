@@ -18,6 +18,7 @@ path = "src/main.rs"
 [dependencies]
 server-core = { workspace = true }
 shared-auth = { workspace = true }
+shared-error = { workspace = true }
 shared-protocol = { workspace = true }
 shared-types = { workspace = true }
 tungstenite = { workspace = true }

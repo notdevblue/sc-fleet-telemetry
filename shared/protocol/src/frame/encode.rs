@@ -2,8 +2,8 @@
 
 use super::crc::crc32c_over_frame;
 use super::envelope::{Envelope, EnvelopeHeader, CRC_OFFSET, HEADER_LEN};
-use super::error::FrameError;
 use super::limits::max_payload_for;
+use shared_error::{Error, Result};
 
 /// Encode the fixed header as 24 little-endian bytes.
 pub fn encode_header(header: EnvelopeHeader) -> [u8; HEADER_LEN] {
@@ -23,16 +23,19 @@ pub fn encode_header(header: EnvelopeHeader) -> [u8; HEADER_LEN] {
 }
 
 /// Encode header + extension + payload and fill `payload_len` / `crc32c`.
-pub fn encode_envelope(envelope: &Envelope) -> Result<Vec<u8>, FrameError> {
-    let kind = envelope.header.kind().ok_or(FrameError::UnknownKind)?;
+pub fn encode_envelope(envelope: &Envelope) -> Result<Vec<u8>> {
+    let kind = envelope
+        .header
+        .kind()
+        .ok_or_else(|| Error::protocol("unknown message kind"))?;
     if envelope.header.channel().is_none() {
-        return Err(FrameError::UnknownChannel);
+        return Err(Error::protocol("unknown channel"));
     }
     if envelope.ext_header.len() != envelope.header.header_len as usize {
-        return Err(FrameError::HeaderLenMismatch);
+        return Err(Error::protocol("envelope header length mismatch"));
     }
     if envelope.payload.len() as u32 > max_payload_for(kind) {
-        return Err(FrameError::PayloadTooLarge);
+        return Err(Error::limit("payload too large"));
     }
 
     let mut header = envelope.header;

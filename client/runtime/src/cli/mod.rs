@@ -1,6 +1,7 @@
 //! Client CLI parsing.
 
 use adapter_starcitizen::DEFAULT_GRPC_ENDPOINT;
+use shared_error::{Error, Result};
 
 /// Parsed client command line.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,14 +10,14 @@ pub struct Cli {
     pub endpoint: Option<String>,
 }
 
-/// CLI parse outcome.
-#[derive(Debug)]
-pub enum CliError {
+/// CLI parse outcome. `--help` is control flow, not a failure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CliParse {
     Help,
-    Message(String),
+    Run(Cli),
 }
 
-pub fn parse<I>(args: I) -> Result<Cli, CliError>
+pub fn parse<I>(args: I) -> Result<CliParse>
 where
     I: IntoIterator<Item = String>,
 {
@@ -29,17 +30,17 @@ where
             "--mock" => mock = true,
             "--endpoint" => {
                 endpoint = Some(args.next().ok_or_else(|| {
-                    CliError::Message("--endpoint requires a host:port value".into())
+                    Error::invalid_input("--endpoint requires a host:port value")
                 })?);
             }
-            "--help" | "-h" => return Err(CliError::Help),
+            "--help" | "-h" => return Ok(CliParse::Help),
             other => {
-                return Err(CliError::Message(format!("unknown argument: {other}")));
+                return Err(Error::invalid_input(format!("unknown argument: {other}")));
             }
         }
     }
 
-    Ok(Cli { mock, endpoint })
+    Ok(CliParse::Run(Cli { mock, endpoint }))
 }
 
 pub fn print_help() {

@@ -15,13 +15,13 @@ pub fn start(cli: cli::Cli) -> ExitCode {
     match ServerConfig::from_env_and_cli(cli.bind, cli.tick_hz) {
         Ok(config) => match serve(config) {
             Ok(()) => ExitCode::SUCCESS,
-            Err(msg) => {
-                eprintln!("server-runtime: {msg}");
+            Err(err) => {
+                eprintln!("server-runtime: {err}");
                 ExitCode::from(1)
             }
         },
-        Err(msg) => {
-            eprintln!("server-runtime: {msg}");
+        Err(err) => {
+            eprintln!("server-runtime: {err}");
             ExitCode::from(2)
         }
     }

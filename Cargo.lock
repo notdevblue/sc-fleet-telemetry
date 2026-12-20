@@ -7,6 +7,7 @@ name = "adapter-starcitizen"
 version = "0.1.0"
 dependencies = [
  "client-core",
+ "shared-error",
  "shared-protocol",
  "shared-types",
 ]
@@ -42,6 +43,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 name = "client-core"
 version = "0.1.0"
 dependencies = [
+ "shared-error",
  "shared-protocol",
  "shared-types",
 ]
@@ -53,6 +55,7 @@ dependencies = [
  "adapter-starcitizen",
  "client-core",
  "shared-auth",
+ "shared-error",
  "shared-protocol",
  "shared-types",
 ]
@@ -218,6 +221,7 @@ dependencies = [
 name = "server-core"
 version = "0.1.0"
 dependencies = [
+ "shared-error",
  "shared-types",
 ]
 
@@ -227,6 +231,7 @@ version = "0.1.0"
 dependencies = [
  "server-core",
  "shared-auth",
+ "shared-error",
  "shared-protocol",
  "shared-types",
  "tungstenite",
@@ -260,13 +265,19 @@ version = "0.1.0"
 dependencies = [
  "hmac",
  "sha2",
+ "shared-error",
  "shared-types",
 ]
+
+[[package]]
+name = "shared-error"
+version = "0.1.0"
 
 [[package]]
 name = "shared-protocol"
 version = "0.1.0"
 dependencies = [
+ "shared-error",
  "shared-types",
 ]
 

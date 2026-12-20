@@ -1,9 +1,9 @@
 //! In-memory room engine state: rooms, connection count, and limits.
 
 use super::contract::ServerEngine;
-use super::error::EngineError;
 use super::limits::EngineLimits;
 use crate::membership::Room;
+use shared_error::{Error, Result};
 use shared_types::RoomId;
 
 /// In-memory room engine used by the WebSocket listener.
@@ -31,9 +31,9 @@ impl RoomEngine {
         self.connections
     }
 
-    pub fn admit_connection(&mut self) -> Result<(), EngineError> {
+    pub fn admit_connection(&mut self) -> Result<()> {
         if self.connections >= self.limits.max_connections {
-            return Err(EngineError::ConnectionLimitReached);
+            return Err(Error::limit("connection limit reached"));
         }
         self.connections = self.connections.saturating_add(1);
         Ok(())
@@ -49,12 +49,12 @@ impl ServerEngine for RoomEngine {
         self.limits
     }
 
-    fn create_room(&mut self, id: RoomId) -> Result<(), EngineError> {
+    fn create_room(&mut self, id: RoomId) -> Result<()> {
         if self.rooms.iter().any(|room| room.id == id) {
             return Ok(());
         }
         if self.rooms.len() as u32 >= self.limits.max_rooms {
-            return Err(EngineError::RoomLimitReached);
+            return Err(Error::limit("room limit reached"));
         }
         self.rooms.push(Room::new(id, self.limits.tick_hz));
         Ok(())

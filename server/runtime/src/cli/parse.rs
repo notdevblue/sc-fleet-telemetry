@@ -1,8 +1,10 @@
 //! Server CLI parsing. Does not load engine defaults.
 
-use super::types::{Cli, CliError};
+use shared_error::{Error, Result};
 
-pub fn parse<I>(args: I) -> Result<Cli, CliError>
+use super::types::{Cli, CliParse};
+
+pub fn parse<I>(args: I) -> Result<CliParse>
 where
     I: IntoIterator<Item = String>,
 {
@@ -17,28 +19,27 @@ where
             "--bind" => {
                 bind = Some(
                     args.next()
-                        .ok_or_else(|| CliError::Message("--bind requires host:port".into()))?,
+                        .ok_or_else(|| Error::invalid_input("--bind requires host:port"))?,
                 );
             }
             "--tick-hz" => {
                 let raw = args
                     .next()
-                    .ok_or_else(|| CliError::Message("--tick-hz requires a number".into()))?;
-                tick_hz =
-                    Some(raw.parse().map_err(|_| {
-                        CliError::Message(format!("invalid --tick-hz value: {raw}"))
-                    })?);
+                    .ok_or_else(|| Error::invalid_input("--tick-hz requires a number"))?;
+                tick_hz = Some(raw.parse().map_err(|_| {
+                    Error::invalid_input(format!("invalid --tick-hz value: {raw}"))
+                })?);
             }
-            "--help" | "-h" => return Err(CliError::Help),
+            "--help" | "-h" => return Ok(CliParse::Help),
             other => {
-                return Err(CliError::Message(format!("unknown argument: {other}")));
+                return Err(Error::invalid_input(format!("unknown argument: {other}")));
             }
         }
     }
 
-    Ok(Cli {
+    Ok(CliParse::Run(Cli {
         health,
         bind,
         tick_hz,
-    })
+    }))
 }

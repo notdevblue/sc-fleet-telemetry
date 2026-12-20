@@ -3,7 +3,7 @@
 //! This crate knows nothing about game-specific payload fields. Protocol
 //! version, magic bytes, channels, message kinds, flags, payload ceilings,
 //! and control messages are defined only here. Identifiers and presence
-//! state come from `shared-types`.
+//! state come from `shared-types`. Codec failures use `shared-error`.
 //!
 //! Internal layout:
 //! - `frame`: envelope header, channel, kind, flags, encode/decode
@@ -18,13 +18,13 @@ mod wire;
 
 pub use control::{
     control_kind, decode_control, decode_demand, decode_subscribe, decode_unsubscribe,
-    encode_control, encode_demand, encode_subscribe, encode_unsubscribe, ClientKind, ControlError,
+    encode_control, encode_demand, encode_subscribe, encode_unsubscribe, ClientKind,
     ControlMessage, DetailDemand, DetailSubscribe, DetailUnsubscribe, ErrorCode, HelloPayload,
     Kick, ReauthPayload, SummaryPayload,
 };
 pub use frame::{
     crc32c, decode_envelope, decode_header, encode_envelope, encode_header, max_payload_for,
-    Channel, Envelope, EnvelopeHeader, Flags, FrameError, MessageKind, CRC_OFFSET, HEADER_LEN,
-    MAGIC, MAX_CONTROL_PAYLOAD, MAX_DETAIL_PAYLOAD, MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD,
+    Channel, Envelope, EnvelopeHeader, Flags, MessageKind, CRC_OFFSET, HEADER_LEN, MAGIC,
+    MAX_CONTROL_PAYLOAD, MAX_DETAIL_PAYLOAD, MAX_EVENT_PAYLOAD, MAX_SNAPSHOT_PAYLOAD,
     MAX_SUMMARY_PAYLOAD, PROTOCOL_VERSION,
 };
