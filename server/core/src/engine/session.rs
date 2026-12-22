@@ -1,7 +1,7 @@
 //! Join, leave, buffer replace, and snapshot operations on the room engine.
 
-use super::contract::ServerEngine;
 use super::state::RoomEngine;
+use super::types::ServerEngine;
 use crate::delivery::room_targets;
 use crate::membership::RoomSnapshot;
 use shared_error::{Error, Result};

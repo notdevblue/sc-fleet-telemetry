@@ -1,7 +1,6 @@
 //! Compact binary serialization of ticket claims. HMAC is applied separately.
 
-use super::claims::{TicketClaims, MAX_TICKET_FIELD_LEN};
-use super::role::TicketRole;
+use super::claims::{TicketClaims, TicketRole, MAX_TICKET_FIELD_LEN};
 use shared_error::{Error, Result};
 use shared_types::RoomId;
 

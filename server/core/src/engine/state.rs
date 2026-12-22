@@ -1,7 +1,6 @@
 //! In-memory room engine state: rooms, connection count, and limits.
 
-use super::contract::ServerEngine;
-use super::limits::EngineLimits;
+use super::types::{EngineLimits, ServerEngine};
 use crate::membership::Room;
 use shared_error::{Error, Result};
 use shared_types::RoomId;

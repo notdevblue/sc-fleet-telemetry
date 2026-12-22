@@ -1,9 +1,7 @@
 //! Decode a 24-byte header and a full envelope, checking magic, lengths, and CRC.
 
-use super::crc::crc32c_over_frame;
 use super::envelope::{Envelope, EnvelopeHeader, HEADER_LEN, MAGIC, PROTOCOL_VERSION};
-use super::flags::Flags;
-use super::limits::max_payload_for;
+use super::header::{crc32c_over_frame, max_payload_for, Flags};
 use shared_error::{Error, Result};
 use shared_types::SlotId;
 
